@@ -1,6 +1,8 @@
 **Discord as an app on your in-game phone in GTA 6.** Chat, join calls and share your gameplay while you walk or drive in Leonida.
 
-![Login, menu and controls](https://raw.githubusercontent.com/CodeChrisB/DiscordPhoneMod/main/pictures/screens.png)
+> **Official fork of [CodeChrisB/DiscordPhoneMod](https://github.com/CodeChrisB/DiscordPhoneMod)** — adds a cleaner Onyx mobile UI chrome calibrated for the 3D handset screen, QR-code login zoom-out (`0.75` / `0.65`), and explicit attribution/licensing notices (see [NOTICE.md](NOTICE.md)).
+
+![Login, menu and controls](pictures/screens.png)
 
 ## Features
 
@@ -22,7 +24,7 @@
 | Click | Left click / Enter | A |
 | Select text | Hold left click and move | Hold A and move |
 | Scroll | Mouse wheel / Page Up, Page Down | Right stick |
-| Zoom | Ctrl and + / - | RB / LB |
+| Zoom (zoom out on login for QR code) | Ctrl and + / - | RB / LB |
 | Back | Right click / Backspace | Tap B |
 | Menu | Home | Tap Y |
 | On-screen keyboard | - | X |
@@ -61,3 +63,8 @@ Close the game, then copy the `scripts` and `plugins` folders from the ZIP into 
 - Discord is real. Watch what is on screen when you record or stream.
 - Photo uploads: The photos are looked for in the data folder of your runner (VODKA, also portable, LMB, Darner and others; made and tested with VODKA).
 - Single player only. Unofficial fan project, not connected to Rockstar or Discord. The Discord name and logo are trademarks of Discord Inc.
+
+## Credits & License
+
+- **Upstream project:** [CodeChrisB/DiscordPhoneMod](https://github.com/CodeChrisB/DiscordPhoneMod) © CodeChrisB (no upstream license file present at fork time — all upstream rights remain with CodeChrisB).
+- **Fork modifications (`t12lve/DiscordPhoneMod`):** UI chrome redesign, QR-code zoom-out step, and fork docs are offered under the **MIT License** — see [NOTICE.md](NOTICE.md) for full license text and third-party notices (WebView2 SDK, VISE, Bundle Vice).

@@ -88,21 +88,24 @@ template <class I, class... A> struct Cb : I {
 static const wchar_t* GO_JS = LR"JS(const P=x=>chrome.webview.postMessage(x);)JS";
 
 static const wchar_t* BAR_HTML = LR"HTML(<!doctype html><meta name=viewport content="width=device-width"><body>
-<style>html,body{margin:0;height:100%;background:#2b2d31;overflow:hidden;font:15px system-ui;color:#eee}
-#f{display:flex;align-items:center;gap:8px;height:100%;padding:0 8px;box-sizing:border-box}
-button{font-family:inherit;display:flex;align-items:center;justify-content:center;background:#383a40;color:#fff;border:0;border-radius:10px;height:42px;min-width:42px;padding:0}
-svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#g{flex:none;width:26px;height:26px;fill:#5865f2;stroke:none;margin-left:2px}
-#u{flex:1;min-width:0;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#l{position:fixed;left:0;bottom:0;height:3px;width:0;background:#5865f2}
-#r{background:#e02b2b;color:#fff;border-radius:6px;padding:3px 5px;font-size:11px;font-weight:700;display:none}
-#p{position:fixed;inset:0;background:#2b3a55;display:none;align-items:center;gap:6px;padding:0 8px}
-#p div{flex:1;min-width:0;line-height:1.25;font-size:13px}#h{word-break:break-all}#p button{font-size:14px;padding:0 11px}#ok{background:#5865f2}</style>
-<div id=f><button id=b aria-label=Back><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><svg id=g viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg><span id=u>Discord</span><span id=r></span><button id=t aria-label=Menu><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div><div id=l></div>
+<style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0e1016;overflow:hidden;font:15px -apple-system,"Segoe UI",system-ui,sans-serif;color:#f2f3f5;-webkit-font-smoothing:antialiased}
+#f{display:flex;align-items:center;gap:8px;height:100%;padding:0 10px;border-bottom:1px solid rgba(255,255,255,.07)}
+button{font-family:inherit;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);color:#dbdee1;border:1px solid rgba(255,255,255,.06);border-radius:999px;height:36px;min-width:36px;padding:0;transition:background .12s}
+button:active{background:rgba(255,255,255,.14)}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#g{flex:none;width:22px;height:22px;fill:#5865f2;stroke:none;margin-left:2px}
+#u{flex:1;min-width:0;font-weight:600;font-size:15px;letter-spacing:-.015em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#l{position:fixed;left:0;bottom:0;height:2px;width:0;background:linear-gradient(90deg,#5865f2,#7983f5);transition:width .2s}
+#r{display:none;align-items:center;gap:5px;background:rgba(229,57,62,.18);color:#ff6b70;border:1px solid rgba(229,57,62,.35);border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700;letter-spacing:.03em}
+#r:before{content:"";width:6px;height:6px;border-radius:50%;background:#f23f43;box-shadow:0 0 6px #f23f43}
+#p{position:fixed;inset:0;background:#141827;border-bottom:1px solid rgba(88,101,242,.35);border-left:3px solid #5865f2;display:none;align-items:center;gap:8px;padding:0 10px}
+#p div{flex:1;min-width:0;line-height:1.25;font-size:12.5px;color:#dbdee1}#h{color:#fff;word-break:break-all}#p button{height:32px;font-size:13px;font-weight:600;padding:0 12px}#ok{background:#5865f2;border-color:#5865f2;color:#fff}</style>
+<div id=f><button id=b aria-label=Back><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><svg id=g viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg><span id=u>Discord</span><span id=r></span><button id=t aria-label=Menu><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div><div id=l></div>
 <div id=p><div><b id=h></b> wants to <span id=k></span></div><button id=no>Block</button><button id=ok>Allow</button></div>
 <script>%GO%
 let last={title:'',load:0,live:''},timer=0;
 b.onclick=()=>P('back');t.onclick=()=>P('menu');
-function upd(d){last=d;if(!timer)u.textContent=d.title||'Discord';l.style.width=d.load?'65%':'0';r.textContent=d.live;r.style.display=d.live?'block':'none'}
+function upd(d){last=d;if(!timer)u.textContent=d.title||'Discord';l.style.width=d.load?'65%':'0';r.textContent=d.live;r.style.display=d.live?'inline-flex':'none'}
 function note(x){clearTimeout(timer);u.textContent=x;timer=setTimeout(()=>{timer=0;upd(last);P('redraw')},3000)}
 // Permission question; answers in the first 0.7 s are ignored (a click meant for something else).
 let pid=0,since=0;
@@ -112,10 +115,13 @@ const ans=y=>{if(pid&&Date.now()-since>700)P('perm\t'+pid+' '+y)};ok.onclick=()=
 
 // Camera roll: opens instead of the Windows file dialog when a website asks for a file.
 static const wchar_t* ROLL_HTML = LR"HTML(<!doctype html><meta name=viewport content="width=device-width"><body>
-<style>body{margin:0;font:16px system-ui;background:#1e1f22;color:#eee;padding:0 0 80px}h2{font-size:18px;margin:16px}p{color:#a3abb5;margin:16px;line-height:1.4}
-#g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px}#g img,#g video{filter:url(#lift);width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#313338;box-sizing:border-box}#g div{position:relative;box-sizing:border-box}#g video{pointer-events:none}#g div:after{content:"\25B6";position:absolute;left:8px;bottom:6px;font-size:20px;text-shadow:0 0 4px #000}#g .on{border:5px solid #5865f2}
-#b{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px 16px;background:#2b2d31}button{flex:1;height:46px;border:0;border-radius:10px;background:#383a40;color:#fff;font:16px system-ui}#ok{background:#5865f2}#ok:disabled{background:#313338;color:#a3abb5}</style>
-<h2 style="position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;margin:0;padding:8px 16px;background:#101317">Camera roll<button id=cm style="flex:none;padding:0 18px;background:#4c8dff">Take photo</button></h2><svg width=0 height=0 style="display:block;position:absolute"><filter id=lift color-interpolation-filters=sRGB><feComponentTransfer><feFuncR type=gamma exponent=2 /><feFuncG type=gamma exponent=2 /><feFuncB type=gamma exponent=2 /></feComponentTransfer><feColorMatrix type=saturate values=1.2 /></filter></svg><div id=g></div><div id=b><button id=no>Cancel</button><button id=ok disabled>Add</button></div>
+<style>*{box-sizing:border-box}body{margin:0;font:15px -apple-system,"Segoe UI",system-ui,sans-serif;background:#0c0d11;color:#f2f3f5;padding:0 0 82px}
+.top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;margin:0;padding:12px 14px;background:rgba(12,13,17,.94);border-bottom:1px solid rgba(255,255,255,.07);font-size:16px;font-weight:600;letter-spacing:-.01em}
+p{color:#8e95a2;margin:20px 16px;line-height:1.45;font-size:14px}
+#g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:2px}#g img,#g video{filter:url(#lift);width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#15171e;border-radius:3px}#g div{position:relative}#g video{pointer-events:none}#g div:after{content:"\25B6";position:absolute;left:7px;bottom:5px;font-size:16px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85)}#g .on{outline:3px solid #5865f2;outline-offset:-3px;border-radius:5px}
+#b{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px 14px;background:#0e1016;border-top:1px solid rgba(255,255,255,.07)}
+button{flex:1;height:42px;border:1px solid rgba(255,255,255,.08);border-radius:999px;background:#1c1f29;color:#f2f3f5;font:600 14.5px inherit}#ok{background:#5865f2;border-color:#5865f2;color:#fff}#ok:disabled{background:#161820;border-color:rgba(255,255,255,.05);color:#666d7a}#cm{flex:none;height:34px;padding:0 14px;font-size:13.5px;background:#5865f2;border-color:#5865f2;color:#fff}</style>
+<h2 class=top>Camera roll<button id=cm>Take photo</button></h2><svg width=0 height=0 style="display:block;position:absolute"><filter id=lift color-interpolation-filters=sRGB><feComponentTransfer><feFuncR type=gamma exponent=2 /><feFuncG type=gamma exponent=2 /><feFuncB type=gamma exponent=2 /></feComponentTransfer><feColorMatrix type=saturate values=1.2 /></filter></svg><div id=g></div><div id=b><button id=no>Cancel</button><button id=ok disabled>Add</button></div>
 <script>%GO%
 const D=%DATA%,on=new Set(),t0=Date.now();  // taps in the first 0.7 s were meant for the website
 if(!D.n.length)g.outerHTML='<p>No photos yet. Take one here, or with the Camera app on the phone.</p>';
@@ -127,14 +133,15 @@ cm.onclick=()=>{if(Date.now()-t0>700)P('eye\topen')};no.onclick=()=>P('menu');ok
 
 // Camera: the script shows the viewfinder on the whole screen (event "phone_discord_eye"); this page has the photo afterwards.
 static const wchar_t* EYE_HTML = LR"HTML(<!doctype html><meta name=viewport content="width=device-width"><body>
-<style>body{margin:0;font:16px system-ui;background:#000;color:#eee;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-#v{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}canvas,video{max-width:100%;max-height:100%;display:block;filter:url(#lift)}#f{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}p{color:#a3abb5}
+<style>*{box-sizing:border-box}body{margin:0;font:15px -apple-system,"Segoe UI",system-ui,sans-serif;background:#000;color:#f2f3f5;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+#v{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}canvas,video{max-width:100%;max-height:100%;display:block;filter:url(#lift)}#f{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}p{color:#8e95a2}
 /* like the top bar, which is hidden here: colour, 120 px high, its buttons */
-#b{box-sizing:border-box;height:68.57px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#2b2d31}button{border:0;border-radius:10px;background:#383a40;color:#fff;font:16px system-ui;height:42px;flex:1}#use{background:#5865f2}
+#b{height:68.57px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#0e1016;border-top:1px solid rgba(255,255,255,.07)}
+button{border:1px solid rgba(255,255,255,.08);border-radius:999px;background:#1c1f29;color:#f2f3f5;font:600 15px inherit;height:40px;flex:1}#use{background:#5865f2;border-color:#5865f2;color:#fff}
 .still p,body:not(.still) canvas,body:not(.still) #b,.clip canvas,body:not(.clip) video{display:none}
-svg{display:none;width:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+svg{display:none;width:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 /* sideways: a strip on the right, tick on top, cross below */
-@media (orientation:landscape){body{flex-direction:row}#b{flex-direction:column-reverse;align-items:stretch;width:68.57px;height:auto;padding:8px}button{padding:0}button span{display:none}svg{display:inline-block;vertical-align:middle}}</style>
+@media (orientation:landscape){body{flex-direction:row}#b{flex-direction:column-reverse;align-items:stretch;width:68.57px;height:auto;padding:8px;border-top:0;border-left:1px solid rgba(255,255,255,.07)}button{padding:0}button span{display:none}svg{display:inline-block;vertical-align:middle}}</style>
 <!-- The phone's screen in the game lifts dark tones (sent 0 / 28 / 76 / 255, seen about 50 / 102 / 138 / 162): colours look washed out. Only shown so, never saved. -->
 <svg width=0 height=0 style="display:block;position:absolute"><filter id=lift color-interpolation-filters=sRGB><feComponentTransfer><feFuncR type=gamma exponent=2 /><feFuncG type=gamma exponent=2 /><feFuncB type=gamma exponent=2 /></feComponentTransfer><feColorMatrix type=saturate values=1.2 /></filter></svg>
 <div id=v><canvas id=c></canvas><video id=m></video><p>Camera</p></div><div id=b><button id=re title=Retake><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Retake</span></button><button id=use title=Use><svg viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 7"/></svg><span id=ut>Use photo</span></button></div><div id=f></div>
@@ -152,9 +159,9 @@ P('eye\tready');
 // On-screen keyboard for the controller, 690x420, over the lower end of the page. The letters are those of the player's
 // Windows keyboard (kb_show), so QWERTZ, AZERTY and Cyrillic players get their own. hit() = a press at x, y in CSS px.
 static const wchar_t* KB_HTML = LR"HTML(<!doctype html><meta name=viewport content="width=device-width"><body>
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#1e1f22;color:#eee;font:20px system-ui}#k{display:flex;flex-direction:column;height:100%}
-.r{flex:1;display:flex;justify-content:center;min-height:0}.r b{box-sizing:border-box;flex:none;display:flex;align-items:center;justify-content:center;font-weight:400;border:2px solid #1e1f22;border-radius:9px;background:#383a40;overflow:hidden}
-.r b.f{background:#2b2d31;font-size:16px;color:#c8ced6}.r b.on{background:#5865f2;color:#fff}.r b.go{background:#5865f2;color:#fff}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style><div id=k></div>
+<style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0c0d11;color:#f2f3f5;font:500 19px -apple-system,"Segoe UI",system-ui,sans-serif;border-top:1px solid rgba(255,255,255,.08)}#k{display:flex;flex-direction:column;height:100%;padding:4px 3px 6px}
+.r{flex:1;display:flex;justify-content:center;min-height:0}.r b{flex:none;display:flex;align-items:center;justify-content:center;font-weight:500;border:2.5px solid #0c0d11;border-radius:10px;background:#1f222d;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden}
+.r b.f{background:#151821;font-size:15px;color:#aeb5c2;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}.r b.on{background:#5865f2;color:#fff}.r b.go{background:#5865f2;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}</style><div id=k></div>
 <script>%GO%
 let R=['qwertyuiop','asdfghjkl','zxcvbnm'],C=10,sym=false,up=0;  // up: 1 = next letter, 2 = all
 const S=['@#$_&-+()/','*"\':;!?%=~','<>[]\\|^'],I=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
@@ -170,10 +177,11 @@ draw();</script>)HTML";
 
 // alert(), confirm() and prompt() of a website: their own windows would be invisible and block the page for ever.
 static const wchar_t* DIALOG_HTML = LR"HTML(<!doctype html><meta name=viewport content="width=device-width"><body>
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;font:17px system-ui;background:#1e1f22;color:#eee}form{flex:1;min-width:0;margin:16px;padding:18px;background:#2b2d31;border-radius:14px}
-small{color:#a3abb5}#m{margin:10px 0 18px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto}
-input{box-sizing:border-box;width:100%;height:46px;margin-bottom:18px;border:0;border-radius:10px;background:#383a40;color:#fff;padding:0 14px;font:17px system-ui;outline:none}input:focus{box-shadow:0 0 0 2px #5865f2}
-div.b{display:flex;gap:8px}button{flex:1;height:46px;border:0;border-radius:10px;background:#383a40;color:#fff;font:16px system-ui}#ok{background:#5865f2}#mute{width:100%;margin-top:8px;color:#a3abb5}[hidden]{display:none}</style>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;font:16px -apple-system,"Segoe UI",system-ui,sans-serif;background:#0c0d11;color:#f2f3f5}
+form{flex:1;min-width:0;margin:16px;padding:18px;background:#14161d;border:1px solid rgba(255,255,255,.08);border-radius:16px}
+small{color:#8e95a2;font-size:12.5px;font-weight:600;letter-spacing:.02em}#m{margin:10px 0 18px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;color:#dbdee1}
+input{width:100%;height:44px;margin-bottom:16px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:#0c0d11;color:#fff;padding:0 13px;font:15.5px inherit;outline:none}input:focus{border-color:#5865f2;box-shadow:0 0 0 2px rgba(88,101,242,.28)}
+div.b{display:flex;gap:8px}button{flex:1;height:42px;border:1px solid rgba(255,255,255,.08);border-radius:999px;background:#1e212b;color:#f2f3f5;font:600 15px inherit}#ok{background:#5865f2;border-color:#5865f2;color:#fff}#mute{width:100%;margin-top:8px;background:transparent;border-color:transparent;color:#8e95a2;font-weight:500;font-size:13.5px}[hidden]{display:none}</style>
 <form id=f><small id=h></small><div id=m></div><input id=i autocomplete=off><div class=b><button type=button id=no>Cancel</button><button id=ok>OK</button></div><button type=button id=mute>No more messages from this page</button></form>
 <script>%GO%
 const D=%DATA%,t0=Date.now(),say=x=>{if(Date.now()-t0>700)P('dlg\t'+x)};  // taps in the first 0.7 s were meant for the website
@@ -182,51 +190,75 @@ f.onsubmit=e=>{e.preventDefault();say('1'+i.value)};no.onclick=()=>say('0');mute
 </script>)HTML";
 
 static const wchar_t* MENU_HTML = LR"HTML(<!doctype html><meta name=viewport content="width=device-width"><body>
-<style>button{font-family:inherit}body{margin:0;font:16px system-ui;background:#1e1f22;color:#eee;padding:12px 16px}
-h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:#a3abb5;margin:16px 0 6px}h2:first-child{margin-top:4px}.hd{display:flex;align-items:center;justify-content:space-between}
-.row{display:flex;align-items:center;gap:8px;background:#2b2d31;border-radius:10px;min-height:46px;box-sizing:border-box;padding:0 12px;margin-bottom:6px}
-.row.on{box-shadow:inset 0 0 0 2px #5865f2}.row span{flex:1;min-width:0;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-small{color:#a3abb5}.row div{flex:1;min-width:0}.row div small{display:block;margin-top:1px}
-.row .x{flex:none;display:flex;align-items:center;justify-content:center;align-self:stretch;width:46px;margin-right:-12px;color:#a3abb5}.x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.card{background:#313338;border-radius:10px;line-height:38px;padding:0 14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.card img,.card svg{width:20px;height:20px;border-radius:4px;vertical-align:-4px;margin-right:8px}.card svg{fill:none;stroke:#a3abb5;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.new{background:#313338;color:#fff;border:0;border-radius:10px;height:34px;padding:0 14px;font-size:15px}.new:disabled{color:#a3abb5}
-.help{color:#a3abb5;font-size:13px;line-height:1.4;margin:8px 0 0}
-/* Key caps like the game's own button hints */
-#ct{display:grid;grid-template-columns:auto 1fr;font-size:15px}#ct>*{display:flex;align-items:center;min-height:36px;border-bottom:1px solid #383a40}#ct>:nth-last-child(-n+2){border:0}
-#ct span{justify-content:flex-end;gap:3px;font:600 12px Bahnschrift,system-ui;font-stretch:75%;text-transform:uppercase}
-kbd{box-sizing:border-box;min-width:23px;height:23px;padding:0 6px;border-radius:5px;background:#fff;color:#000;font:700 14px/24px Bahnschrift,system-ui;font-stretch:75%;text-align:center}kbd.o{border-radius:12px;padding:0}
-/* Thin scrollbar, only there when the page is too long (body: stronger than the rule in HELPERS that hides it on websites) */
-body::-webkit-scrollbar{width:4px}body::-webkit-scrollbar-thumb{background:#5a6472;border-radius:2px}
+<style>*{box-sizing:border-box}button{font-family:inherit}
+body{margin:0;font:15px -apple-system,"Segoe UI",system-ui,sans-serif;background:#0c0d11;color:#f2f3f5;padding:12px 14px 24px;-webkit-font-smoothing:antialiased}
+h2{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#7f8694;margin:18px 4px 7px}h2:first-child{margin-top:4px}
+.grp{background:#14161d;border:1px solid rgba(255,255,255,.065);border-radius:14px;overflow:hidden}
+#mo{display:flex;flex-direction:column}
+.card{display:flex;align-items:center;gap:12px;min-height:50px;padding:10px 13px;background:transparent;border-bottom:1px solid rgba(255,255,255,.055);color:#f2f3f5;font-weight:500;font-size:15px}
+.card:last-child{border-bottom:0}.card:active{background:rgba(255,255,255,.04)}
+.ic{flex:none;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);color:#c4c9d4}
+.ic.bl{background:rgba(88,101,242,.2);color:#8b95ff}.ic.gn{background:rgba(35,165,90,.18);color:#4ad382}.ic.sl{background:rgba(148,155,164,.16);color:#cfd4dc}
+.ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.card .tx b{font-weight:550;font-size:15px;color:#f2f3f5}.card .tx small{font-size:12px;color:#808796;font-weight:400}
+.chv{flex:none;width:16px;height:16px;fill:none;stroke:#5d6472;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;align-items:center;gap:10px;min-height:46px;padding:9px 13px;border-bottom:1px solid rgba(255,255,255,.055);background:transparent}
+.row:last-child{border-bottom:0}.row:active{background:rgba(255,255,255,.04)}
+.row span{flex:1;min-width:0;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#e3e5e8}
+.rad{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #4e5463;position:relative;transition:border-color .12s}
+.row.on .rad{border-color:#5865f2;background:#5865f2}.row.on .rad:after{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff}
+.row.on span{color:#fff;font-weight:550}
+small{color:#808796}.row div{flex:1;min-width:0}.row div small{display:block;margin-top:2px;font-size:12px}
+.tag{flex:none;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(35,165,90,.16);color:#4ad382}
+.tag.no{background:rgba(229,57,62,.16);color:#ff6b70}
+.row .x{flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;background:rgba(255,255,255,.05);color:#949ba4}.x svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.help{color:#7a818f;font-size:12.5px;line-height:1.4;margin:7px 4px 0}
+.empty{padding:16px 14px;color:#808796;font-size:14px}
+#ct{display:grid;grid-template-columns:1fr auto;font-size:14.5px;background:#14161d;border:1px solid rgba(255,255,255,.065);border-radius:14px;padding:2px 13px}
+#ct>*{display:flex;align-items:center;min-height:39px;border-bottom:1px solid rgba(255,255,255,.055)}#ct>:nth-last-child(-n+2){border:0}
+#ct>div{color:#dbdee1}#ct span{justify-content:flex-end;gap:4px;font-size:11.5px;font-weight:600;color:#8e95a2}
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;padding:0 6px;border-radius:6px;background:#222633;border:1px solid rgba(255,255,255,.14);box-shadow:0 1px 0 #07080b;color:#f2f3f5;font:600 12px/1 -apple-system,"Segoe UI",system-ui,sans-serif;text-transform:none}
+kbd.o{width:23px;border-radius:50%;padding:0;font-weight:700}
+body::-webkit-scrollbar{width:3px}body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:2px}
 </style>
-<section id=hub><h2>Discord</h2><div id=mo class=grid></div></section>
-<section id=media hidden><h2>Camera</h2><div id=ca></div>
-<p class=help>While the phone's Camera app is open, Discord gets its picture instead.</p>
-<h2>Screen sharing</h2><div id=sh></div><h2>Videos you take</h2><div id=vd></div>
-<h2>Audio input</h2><div id=au></div>
-<p class=help>Used the next time Discord turns its camera or microphone on.</p></section>
-<section id=perms hidden><h2>Permissions</h2><div id=pe></div></section>
+<section id=hub><h2>Discord</h2><div id=mo class=grp></div><p class=help>Tip: zoom out (Ctrl - or LB) on the login screen to reveal Discord's QR code.</p></section>
+<section id=media hidden><h2>Camera</h2><div id=ca class=grp></div>
+<p class=help>While the phone's Camera app is open, Discord receives its feed instead.</p>
+<h2>Screen sharing</h2><div id=sh class=grp></div><h2>Videos you take</h2><div id=vd class=grp></div>
+<h2>Audio input</h2><div id=au class=grp></div>
+<p class=help>Applied the next time Discord activates your camera or microphone.</p></section>
+<section id=perms hidden><h2>Permissions</h2><div id=pe class=grp></div></section>
 <section id=keys hidden><h2>Controls</h2><div id=ct></div></section>
-<script>%GO%
+)HTML" LR"HTML(<script>%GO%
 const D=%DATA%;
+const CHV='<svg class=chv viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
 // Sub pages; the plugin has to know when one is open, because Back then returns to the hub.
 function page(id){for(const s of document.querySelectorAll('section'))s.hidden=s.id!=id;scrollTo(0,0);P('sub\t'+(id=='hub'?'':id))}
-[['media','Camera, sound','M3 7h12v10H3zM15 11l6-3v8l-6-3'],['perms','Permissions','M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3'],['keys','Controls','M7 7h10a5 5 0 0 1 0 10H7A5 5 0 0 1 7 7zM8 10v4M6 12h4M16 12h.01']].forEach(([id,txt,d])=>{
- const c=el('div','card',txt,()=>page(id));c.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>');mo.append(c)});
-[['start','Start page','M4 11l8-7 8 7v9h-6v-6h-4v6H4z'],['reload','Reload','M20 12a8 8 0 1 1-3-6M20 4v5h-5']].forEach(([id,txt,d])=>{
- const c=el('div','card',txt,()=>P(id));c.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>');mo.append(c)});
-const X=fn=>{const e=el('div','x','',fn);e.innerHTML='<svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg>';return e};
+function item(txt,sub,d,tone,hasSub,fn){
+ const c=el('div','card','',fn);
+ const ic=el('span','ic'+(tone?' '+tone:''));ic.innerHTML='<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
+ const tx=el('span','tx');tx.append(el('b','',txt));if(sub)tx.append(el('small','',sub));
+ c.append(ic,tx);if(hasSub)c.insertAdjacentHTML('beforeend',CHV);return c;
+}
+[['media','Camera & Audio','Webcam, screen share, mic','M3 7h12v10H3zM15 11l6-3v8l-6-3','bl'],
+ ['perms','Permissions','Site access & devices','M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3','gn'],
+ ['keys','Controls','Gamepad & keyboard hints','M7 7h10a5 5 0 0 1 0 10H7A5 5 0 0 1 7 7zM8 10v4M6 12h4M16 12h.01','sl']].forEach(([id,txt,sub,d,tone])=>{
+ mo.append(item(txt,sub,d,tone,true,()=>page(id)))});
+[['start','Home','Back to discord.com/app','M4 11l8-7 8 7v9h-6v-6h-4v6H4z',''],
+ ['reload','Reload','Refresh current page','M20 12a8 8 0 1 1-3-6M20 4v5h-5','']].forEach(([id,txt,sub,d,tone])=>{
+ mo.append(item(txt,sub,d,tone,false,()=>P(id)))});
+const X=fn=>{const e=el('div','x','',fn);e.innerHTML='<svg viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>';return e};
 function el(tag,cls,txt,fn){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;if(fn)e.onclick=fn;return e}
-function pick(box,list,cur,cmd){list.forEach(([v,txt])=>{const e=el('div','row'+(v==cur?' on':''),'',()=>{for(const x of box.children)x.className='row';e.className='row on';P(cmd+'\t'+v)});e.append(el('span','',txt));box.append(e)})}
+function pick(box,list,cur,cmd){list.forEach(([v,txt])=>{const e=el('div','row'+(v==cur?' on':''),'',()=>{for(const x of box.children)x.className='row';e.className='row on';P(cmd+'\t'+v)});e.append(el('span','',txt),el('i','rad'));box.append(e)})}
 pick(ca,[['phone','Gameplay (whole screen)'],['off','Off (real webcams only)']],D.cam,'cam');
-pick(sh,[['game','Gameplay with sound'],['phone','Phone screen, no sound']],D.scr,'scr');pick(vd,[['high','Best quality (about 0.4 MB per second)'],['small','Small files (about 0.2 MB per second)']],D.vid,'vid');
+pick(sh,[['game','Gameplay with sound'],['phone','Phone screen, no sound']],D.scr,'scr');pick(vd,[['high','Best quality (~0.4 MB/s)'],['small','Compact files (~0.2 MB/s)']],D.vid,'vid');
 pick(au,[['site','Discord decides'],...D.mics.map(m=>['mic:'+m[0],m[0]]),['game','Game audio'],['mix','Microphone + game audio']],D.aud,'aud');
-if(!D.perms.length)pe.append(el('small','','Discord has not asked yet'));
-D.perms.forEach(x=>{const e=el('div','row');const [k,o]=x[1].split(' '),w=el('div');w.append(el('span','',o.replace('https://','')),el('small','',({phonecam:'Gameplay camera',gameaudio:'Game audio',microphone:'Real microphone',webcam:'Real webcam'})[k]));
- e.append(w,el('small','',x[0]=='allow'?'Allowed':'Blocked'),X(()=>{e.remove();P('forget\t'+x[1])}));pe.append(e)});
+if(!D.perms.length)pe.append(el('div','empty','Discord has not requested any permissions yet.'));
+D.perms.forEach(x=>{const e=el('div','row');const [k,o]=x[1].split(' '),w=el('div'),ok=x[0]=='allow';w.append(el('span','',o.replace('https://','')),el('small','',({phonecam:'Gameplay camera',gameaudio:'Game audio',microphone:'Real microphone',webcam:'Real webcam'})[k]));
+ e.append(w,el('span','tag'+(ok?'':' no'),ok?'Allowed':'Blocked'),X(()=>{e.remove();if(!pe.children.length)pe.append(el('div','empty','Discord has not requested any permissions yet.'));P('forget\t'+x[1])}));pe.append(e)});
 // (x) = round button, [x] = key
-const KEYS=[['Cursor','Stick(L)','Mouse [&larr;][&uarr;][&darr;][&rarr;]'],['Click','(A)','Left click [Enter]'],['Select text','Hold(A)Stick(L)','Hold left and move'],['Scroll','Stick(R)','Wheel [PgUp][PgDn]'],['Zoom','[LB][RB]','[Ctrl][+][-]'],
-['Back','(B)','Right click [Backspace]'],['Menu','(Y)','[Home]'],['Reload','','[F5]'],['Screen keyboard','(X)',''],['Leave text field','','[&uarr;][&darr;]'],['Close Discord','Hold(B)','[End]'],['Leave, keep running','Hold(Y)','Hold[Y]']]
+const KEYS=[['Cursor','Stick (L)','Mouse [&larr;][&uarr;][&darr;][&rarr;]'],['Click','(A)','Left click [Enter]'],['Select text','Hold (A) + (L)','Hold left + move'],['Scroll','Stick (R)','Wheel [PgUp][PgDn]'],['Zoom (QR: out)','[LB][RB]','[Ctrl][+][-]'],
+['Back','(B)','Right click [Bksp]'],['Menu','(Y)','[Home]'],['Reload','','[F5]'],['Screen keyboard','(X)',''],['Leave text field','','[&uarr;][&darr;]'],['Close Discord','Hold (B)','[End]'],['Keep in call','Hold (Y)','Hold [Y]']]
 ;
 // Only the controls of the device in use (pad = 1 controller, 0 keyboard); the plugin calls this again when it changes.
 function scheme(pad){ct.replaceChildren();for(const k of KEYS){const x=k[pad?1:2];if(!x)continue;const e=el('span');e.innerHTML=x.replace(/\[(.+?)\]/g,'<kbd>$1</kbd>').replace(/\((.+?)\)/g,'<kbd class=o>$1</kbd>');ct.append(el('div','',k[0]),e)}}
@@ -1484,7 +1516,13 @@ static void if_editing(ICoreWebView2* v, std::function<void()> yes, std::functio
 static void zoom_by(int d) {
     Tab* t = active_tab();
     if (!t || g_menu_open) return;
-    t->zoom = max(1.0, min(3.5, t->zoom + d * 0.25));
+    // Allow 0.75 (920 CSS px) / 0.65 (1061 CSS px) so Discord's QR-code login panel appears on zoom-out.
+    static const double STEPS[] = {0.65, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0, 3.25, 3.5};
+    constexpr int N = (int)(sizeof STEPS / sizeof *STEPS);
+    auto dist = [](double a, double b) { return a > b ? a - b : b - a; };
+    int i = 2;
+    for (int k = 0; k < N; k++) if (dist(t->zoom, STEPS[k]) < dist(t->zoom, STEPS[i])) i = k;
+    t->zoom = STEPS[std::clamp(i + d, 0, N - 1)];
     t->c->put_ZoomFactor(t->zoom);
 }
 
