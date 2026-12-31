@@ -125,18 +125,18 @@ At `100%` zoom, Discord renders its narrow mobile login view which hides the QR 
 
 ---
 
-## 5. Checklist des plateformes cibles (à publier après feu vert licence upstream)
+## 5. État des publications (`2027-01-01`, `v0.9.3`)
 
-| Plateforme | Lien / Action | Format recommandé | Statut |
+| Plateforme | Lien / Action | Format | Statut |
 |---|---|---|---|
-| **GitHub Release** | `t12lve/discordleonida` (`releases/latest`) | `DiscordLeonida-Setup-v0.9.3.exe` + `DiscordLeonida-v0.9.3-Portable.zip` + `SHA256SUMS.txt` | ⏳ En attente feu vert licence `CodeChrisB` |
-| **gta6-mods.fr** | Fiche FR + lien GitHub Release | Setup `.exe` / ZIP portable | ⏳ Prêt à publier |
-| **gta6mods.site** | Fiche EN (`Mod ID` à noter pour `/api/mods/single/<id>`) | Lien GitHub ou archive | ⏳ Prêt à publier |
-| **gtaviki.com** | Fiche EN | Lien GitHub ou archive | ⏳ Prêt à publier |
-| **vicemods.net** | Fiche EN | Lien GitHub ou archive | ⏳ Prêt à publier |
-| **gta6repo.com** | Fiche EN | Lien GitHub ou archive | ⏳ Prêt à publier |
-| **gta6modding.net** | Fiche EN | Lien GitHub ou archive | ⏳ Prêt à publier |
-| **libertycity.net** | Fiche EN (`File ID` à noter) | Archive `.zip` | ⏳ Prêt à publier |
-| **aVIary** | Fiche EN (mod `.asi` + `.luau`) | Lien GitHub Release | ⏳ Prêt à publier |
+| **GitHub Release** | https://github.com/t12lve/discordleonida/releases/tag/v0.9.3 | Setup `.exe` + ZIP portable + `SHA256SUMS.txt` | ✅ **En ligne** |
+| **gta6repo.com** | https://gta6repo.com/mods/discordleonida-lite-real-discord-on-gta-vis-3d-phone-cpu-renderer-qr-zoom-hud-notifs | ZIP (`692.1 KB`) + Auto-Sync GitHub ON | ✅ **En ligne** |
+| **gtaviki.com** | https://gtaviki.com/mods/1215/DiscordLeonida-Lite-Real-Discord-on-GTA-VI-s-3D-Phone | Lien externe `/releases/latest` (ID `1215`) | ✅ **En ligne** |
+| **vicemods.net** | https://vicemods.net/mods/discordleonida-lite-real-discord-on-gta-vis-3d-phone-cpu-renderer-qr-zoom-hud-notifs | Lien externe `/releases/latest` | ⏳ **En modération** |
+| **gta6modding.net** | https://gta6modding.net/forum/resources/discordleonida-lite-real-discord-on-gta-vis-3d-phone-cpu-renderer-qr-zoom-hud-notifs.2435/ | Lien externe `/releases/latest` (ID `2435`) | ⏳ **En modération** |
+| **libertycity.net** | https://libertycity.net/files/gta-6/252284-discordleonida-lite-real-discord-on-gta.html | ZIP (`0.68 MB`, File ID `252284`) | ⏳ **En modération** |
+| **gta6-mods.fr** | https://gta6-mods.fr/?post_type=mods&p=22530 | ZIP (`692,14 Ko`, Post ID `22530`) | ⏳ **En modération** |
+| **gta6mods.site** | *(panne HTTP 503)* | À publier dès retour du site | ⚠️ **En pause (HTTP 503)** |
+| **aVIary** | *(non soumis)* | Package `.asi` + `.luau` | ⏳ **En attente** |
 
-> **Relève suivi stats (règle `mod-urls-shuttersix`) :** dès que la première plateforme sera publiée, créer `D:\ShutterSix\docs\MOD_URLS_DISCORDLEONIDA.md` et ajouter la section dans `D:\ShutterSix\docs\MOD_URLS.md` (sans modifier `mod_stats_discord.py`).
+> URLs consignées dans `D:\ShutterSix\docs\MOD_URLS_DISCORDLEONIDA.md` et `D:\ShutterSix\docs\MOD_URLS.md` pour le suivi stats Discord.
