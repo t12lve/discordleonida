@@ -24,15 +24,16 @@
 
 ## 2. Visuels propres prêts à uploader (zéro donnée personnelle)
 
-Disponibles dans `docs/assets/` (générés hors jeu et hors compte perso — 100 % propres) :
-1. `docs/assets/banner_fr.png` — **Bannière de couverture 16:9 FR** (`1280×720`, croco rose-violet + téléphone QR Code 75% FR + menu Onyx)
-2. `docs/assets/banner_en.png` — **Bannière de couverture 16:9 EN** (`1280×720`, croco rose-violet + téléphone QR Code 75% EN + menu Onyx)
-3. `docs/assets/cover_icon_512.png` — Vignette carrée 512×512 (croco rose-violet sans texte, universel FR/EN)
-4. `docs/assets/icon.png` — Icône circulaire 256×256 du téléphone 3D
-5. `docs/assets/1-login-qr-fr.png` & `docs/assets/1-login-qr-en.png` — Vrai écran de connexion Discord **dézoomé à 75 % avec QR Code visible** (FR et EN)
-6. `docs/assets/3-menu.png` — Menu Onyx (`Lite • CPU • Notifications • Zoom`)
-7. `docs/assets/4-media.png` — Sous-menu *Lite & Display* (Notifs, Blocage mods, Zoom QR, badge CPU)
-8. `docs/assets/4-keys.png` — Raccourcis clavier / manette intégrés
+Disponibles dans `docs/assets/` :
+1. `docs/assets/banner_fr.png` — **Bannière de couverture 16:9 FR** (`1280×720`, capture réelle en jeu + panneau droit plat `#111214` + QR Code)
+2. `docs/assets/banner_en.png` — **Bannière de couverture 16:9 EN** (`1280×720`, capture réelle en jeu + panneau droit plat `#111214` + QR Code)
+3. `docs/assets/ingame_qr.jpg` & `docs/assets/ingame_chat.jpg` — Captures réelles en jeu recadrées proprement 16:9 (sans overlay FPS ni HUD)
+4. `docs/assets/cover_icon_512.png` — Vignette carrée 512×512 (croco rose-violet sans texte, universel FR/EN)
+5. `docs/assets/icon.png` — Icône circulaire 256×256 du téléphone 3D
+6. `docs/assets/1-login-qr-fr.png` & `docs/assets/1-login-qr-en.png` — Vrai écran de connexion Discord **dézoomé à 75 % avec QR Code visible** (FR et EN)
+7. `docs/assets/3-menu.png` — Menu Onyx (`Lite • CPU • Notifications • Zoom`)
+8. `docs/assets/4-media.png` — Sous-menu *Lite & Display* (Notifs, Blocage mods, Zoom QR, badge CPU)
+9. `docs/assets/4-keys.png` — Raccourcis clavier / manette intégrés
 
 > **Note :** si vous ajoutez des captures en jeu (téléphone 3D en main), floutez vos serveurs/pseudos privés ou utilisez un serveur de démonstration.
 
