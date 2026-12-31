@@ -799,6 +799,9 @@ kbd {
           <div class="hero-icon"><img src="./assets/icon.png" alt="DiscordLeonida"></div>
           <h1 data-fr="Bienvenue dans #discord-leonida !" data-en="Welcome to #discord-leonida!">Bienvenue dans #discord-leonida !</h1>
           <p data-fr="Utilisez votre vrai compte Discord directement sur le téléphone 3D dans GTA VI — en version Lite (CPU par défaut) pour garder vos FPS avec DLSS Frame Gen &amp; Ray Tracing." data-en="Use your real Discord account directly on GTA VI's 3D phone — in Lite mode (CPU by default) to keep your FPS smooth with DLSS Frame Gen &amp; Ray Tracing.">Utilisez votre vrai compte Discord directement sur le téléphone 3D dans GTA VI — en version Lite (CPU par défaut) pour garder vos FPS avec DLSS Frame Gen &amp; Ray Tracing.</p>
+          <div style="margin-top:16px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.1);box-shadow:0 8px 26px rgba(0,0,0,0.35)">
+            <img id="hero-banner" src="./assets/banner_fr.png" alt="DiscordLeonida Lite v0.9.3" style="width:100%;height:auto;display:block">
+          </div>
         </section>
 
         <!-- MSG 1: INTRO -->
@@ -955,7 +958,7 @@ kbd {
                   <div class="field-v" data-fr="Décompressez le ZIP et double-cliquez sur <code>Installer.cmd</code> (ou <code>installer.ps1 -Renderer gpu</code> pour forcer le rendu GPU)." data-en="Unzip and double-click <code>Installer.cmd</code> (or run <code>installer.ps1 -Renderer gpu</code> to select GPU rendering).">Décompressez le ZIP et double-cliquez sur <code>Installer.cmd</code> (ou <code>installer.ps1 -Renderer gpu</code> pour forcer le rendu GPU).</div>
                 </div>
               </div>
-              <pre><code># plugins\phone_discord.ini (généré automatiquement, modifiable à tout moment)
+              <pre><code id="ini-code"># plugins\phone_discord.ini (généré automatiquement, modifiable à tout moment)
 [discordleonida]
 renderer = cpu           ; cpu (recommandé : zéro conflit GPU / DLSS FG) ou gpu
 mode = lite              ; lite (chat + notifs, appels &amp; partage d'écran désactivés)
@@ -1078,8 +1081,8 @@ block_other_mods = false ; pause des raccourcis des autres mods Discord ouvert</
             </div>
             <div class="gallery">
               <figure class="shot">
-                <img src="./assets/1-login.png" alt="Écran de connexion Discord" loading="lazy">
-                <figcaption data-fr="Écran de connexion (dézoomez pour le QR Code)" data-en="Login screen (zoom out for QR Code)">Écran de connexion (dézoomez pour le QR Code)</figcaption>
+                <img id="shot-login-qr" src="./assets/1-login-qr-fr.png" alt="Écran de connexion Discord avec QR Code (zoom 75%)" loading="lazy">
+                <figcaption data-fr="Connexion dézoomée à 75% : le vrai QR Code Discord !" data-en="Login zoomed out to 75%: real Discord QR Code!">Connexion dézoomée à 75% : le vrai QR Code Discord !</figcaption>
               </figure>
               <figure class="shot">
                 <img src="./assets/3-menu.png" alt="Menu principal Onyx" loading="lazy">
@@ -1133,6 +1136,21 @@ block_other_mods = false ; pause des raccourcis des autres mods Discord ouvert</
 <script>
 let lang = 'fr';
 
+const INI_SNIPPET = {
+  fr: `# plugins\\phone_discord.ini (généré automatiquement, modifiable à tout moment)
+[discordleonida]
+renderer = cpu           ; cpu (recommandé : zéro conflit GPU / DLSS FG) ou gpu
+mode = lite              ; lite (chat + notifs, appels & partage d'écran désactivés)
+notifications = true     ; alertes HUD en jeu quand le téléphone est rangé
+block_other_mods = false ; pause des raccourcis des autres mods Discord ouvert`,
+  en: `# plugins\\phone_discord.ini (auto-generated, editable anytime)
+[discordleonida]
+renderer = cpu           ; cpu (recommended: zero GPU / DLSS FG conflict) or gpu
+mode = lite              ; lite (chat + notifs, voice calls & screen share off)
+notifications = true     ; in-game HUD alerts while the phone is put away
+block_other_mods = false ; pause other mods' hotkeys only while Discord is open`
+};
+
 function setLang(l) {
   lang = l;
   document.documentElement.lang = l;
@@ -1141,8 +1159,17 @@ function setLang(l) {
   document.querySelectorAll('[data-fr][data-en]').forEach(el => {
     el.innerHTML = el.dataset[l];
   });
+  const ini = document.getElementById('ini-code');
+  if (ini) ini.textContent = INI_SNIPPET[l];
+  const hb = document.getElementById('hero-banner');
+  if (hb) hb.src = `./assets/banner_${l}.png`;
+  const qrImg = document.getElementById('shot-login-qr');
+  if (qrImg) qrImg.src = `./assets/1-login-qr-${l}.png`;
   setZoom(document.getElementById('sim-screen').dataset.zoom || '1.00');
 }
+
+// Auto-detect browser language (FR for French visitors, EN otherwise)
+setLang(/^fr\b/i.test(navigator.language || '') ? 'fr' : 'en');
 
 function setZoom(z) {
   const scr = document.getElementById('sim-screen');
