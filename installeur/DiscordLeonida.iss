@@ -4,7 +4,7 @@
 ; - Dependances intelligentes : cochees si manquantes ou obsoletes, decochees si deja a jour.
 ; - Desinstallation propre : ne supprime jamais VISE, vise.ini, vos autres mods ni phone_discord_data (session).
 #ifndef Version
-  #define Version "0.9.2"
+  #define Version "0.9.3"
 #endif
 #define Chez "{autopf}\DiscordLeonida"
 
@@ -44,8 +44,20 @@ Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
-fr.CompMod=DiscordLeonida v{#Version} (App Discord 3D native + UI Onyx + Zoom QR Code)
-en.CompMod=DiscordLeonida v{#Version} (Native 3D Discord App + Onyx UI + QR Code Zoom)
+fr.TypeCustom=Installation personnalisée (détection automatique)
+en.TypeCustom=Custom installation (auto-detected)
+fr.CompMod=DiscordLeonida Lite v{#Version} (Discord 3D + UI Onyx + Zoom QR + Notifs)
+en.CompMod=DiscordLeonida Lite v{#Version} (3D Discord + Onyx UI + QR Zoom + Notifs)
+fr.RendTitle=Mode de rendu WebView2 (Performances)
+en.RendTitle=WebView2 Renderer Mode (Performance)
+fr.RendSub=Choisissez comment Discord est affiché dans le téléphone en jeu.
+en.RendSub=Choose how Discord is rendered on the in-game phone.
+fr.RendDesc=DiscordLeonida Lite désactive les appels vocaux et le partage d'écran pour préserver vos FPS (les notifications restent actives téléphone rangé).%n%nVous pourrez changer ce choix à tout moment dans plugins\phone_discord.ini :
+en.RendDesc=DiscordLeonida Lite disables voice calls and screen sharing to preserve FPS (in-game notifications still work while the phone is put away).%n%nYou can change this anytime in plugins\phone_discord.ini:
+fr.RendCpu=Rendu CPU (Recommandé) — Fluide, aucun conflit GPU / DLSS Frame Gen / Ray Tracing
+en.RendCpu=CPU Renderer (Recommended) — Smooth, zero GPU / DLSS Frame Gen / Ray Tracing conflict
+fr.RendGpu=Rendu GPU (WebView2 matériel) — Utilise la carte graphique (peut baisser les FPS avec DLSS FG)
+en.RendGpu=GPU Renderer (WebView2 hardware) — Uses your GPU (may reduce FPS with DLSS FG)
 fr.CompVise=VISE Runtime & Luau (v1.2.5 — requis >= 1.2.2, coché si manquant/ancien)
 en.CompVise=VISE Runtime & Luau (v1.2.5 — requires >= 1.2.2, auto-checked if missing/old)
 fr.CompWebView=Ouvrir le téléchargement officiel Microsoft Edge WebView2 Runtime (si absent)
@@ -96,10 +108,13 @@ en.ReadReadme=Open Quick Guide (README)
 fr.OpenWebView2=Télécharger Microsoft Edge WebView2 Runtime (site officiel Microsoft)
 en.OpenWebView2=Download Microsoft Edge WebView2 Runtime (official Microsoft site)
 
+[Types]
+Name: "custom"; Description: "{cm:TypeCustom}"; Flags: iscustom
+
 [Components]
-Name: "mod"; Description: "{cm:CompMod}"; Flags: fixed
-Name: "dep_vise"; Description: "{cm:CompVise}"
-Name: "dep_webview"; Description: "{cm:CompWebView}"
+Name: "mod"; Description: "{cm:CompMod}"; Types: custom; Flags: fixed
+Name: "dep_vise"; Description: "{cm:CompVise}"; Types: custom
+Name: "dep_webview"; Description: "{cm:CompWebView}"; Types: custom
 Name: "dep_mnk"; Description: "{cm:CompMnk}"
 Name: "dep_vfs"; Description: "{cm:CompVfs}"
 
@@ -115,9 +130,11 @@ Type: filesandordirs; Name: "{app}\native\scripts\phone_discord"; Check: TargetN
 [UninstallDelete]
 ; Ne supprime JAMAIS VISE, vise.ini, game-dir.txt, les autres mods, ni phone_discord_data\ (session)
 Type: files; Name: "{app}\plugins\phone_discord.asi"
+Type: files; Name: "{app}\plugins\phone_discord.ini"
 Type: files; Name: "{app}\scripts\phone_discord.luau"
 Type: filesandordirs; Name: "{app}\scripts\phone_discord"
 Type: files; Name: "{app}\native\plugins\phone_discord.asi"
+Type: files; Name: "{app}\native\plugins\phone_discord.ini"
 Type: files; Name: "{app}\native\scripts\phone_discord.luau"
 Type: filesandordirs; Name: "{app}\native\scripts\phone_discord"
 
@@ -147,14 +164,14 @@ Source: "_deps_vise\plugins\vise-mnk.asi"; DestDir: "{app}\native\plugins"; Comp
 Source: "_deps_vise\plugins\vise-vfs.asi"; DestDir: "{app}\plugins"; Components: dep_vfs; Check: TargetClassic; Flags: ignoreversion skipifsourcedoesntexist
 Source: "_deps_vise\plugins\vise-vfs.asi"; DestDir: "{app}\native\plugins"; Components: dep_vfs; Check: TargetNative; Flags: ignoreversion skipifsourcedoesntexist
 
-; DiscordLeonida mod (Classic et/ou Native)
-Source: "..\plugin\phone_discord.asi"; DestDir: "{app}\plugins"; Components: mod; Check: TargetClassic; Flags: ignoreversion
-Source: "..\scripts\phone_discord.luau"; DestDir: "{app}\scripts"; Components: mod; Check: TargetClassic; Flags: ignoreversion
-Source: "..\scripts\phone_discord\*"; Excludes: "frame_*,bar_*,kb_*"; DestDir: "{app}\scripts\phone_discord"; Components: mod; Check: TargetClassic; Flags: ignoreversion recursesubdirs
+; DiscordLeonida mod (Classic et/ou Native — toujours installé)
+Source: "..\plugin\phone_discord.asi"; DestDir: "{app}\plugins"; Check: TargetClassic; Flags: ignoreversion
+Source: "..\scripts\phone_discord.luau"; DestDir: "{app}\scripts"; Check: TargetClassic; Flags: ignoreversion
+Source: "..\scripts\phone_discord\*"; Excludes: "frame_*,bar_*,kb_*"; DestDir: "{app}\scripts\phone_discord"; Check: TargetClassic; Flags: ignoreversion recursesubdirs
 
-Source: "..\plugin\phone_discord.asi"; DestDir: "{app}\native\plugins"; Components: mod; Check: TargetNative; Flags: ignoreversion
-Source: "..\scripts\phone_discord.luau"; DestDir: "{app}\native\scripts"; Components: mod; Check: TargetNative; Flags: ignoreversion
-Source: "..\scripts\phone_discord\*"; Excludes: "frame_*,bar_*,kb_*"; DestDir: "{app}\native\scripts\phone_discord"; Components: mod; Check: TargetNative; Flags: ignoreversion recursesubdirs
+Source: "..\plugin\phone_discord.asi"; DestDir: "{app}\native\plugins"; Check: TargetNative; Flags: ignoreversion
+Source: "..\scripts\phone_discord.luau"; DestDir: "{app}\native\scripts"; Check: TargetNative; Flags: ignoreversion
+Source: "..\scripts\phone_discord\*"; Excludes: "frame_*,bar_*,kb_*"; DestDir: "{app}\native\scripts\phone_discord"; Check: TargetNative; Flags: ignoreversion recursesubdirs
 
 ; Docs & métadonnées de désinstallation (jamais dans le dossier du lanceur)
 Source: "images\DiscordLeonida.ico"; DestDir: "{#Chez}"; Flags: ignoreversion
@@ -177,6 +194,7 @@ var
   BtnBrowseGame: TNewButton;
   GameStatusLbl: TNewStaticText;
   DepsStatusLbl: TNewStaticText;
+  RendererPage: TInputOptionWizardPage;
   Cherche: Boolean;
   Trouve: string;
   LastDepsDir: string;
@@ -543,6 +561,7 @@ begin
   { Component order: 0=mod (fixed), 1=dep_vise, 2=dep_webview, 3=dep_mnk, 4=dep_vfs }
   if WizardForm.ComponentsList.Items.Count >= 5 then
   begin
+    WizardForm.ComponentsList.Checked[0] := True;
     WizardForm.ComponentsList.Checked[1] := not ViseOk;
     WizardForm.ComponentsList.Checked[2] := not HasWv;
     WizardForm.ComponentsList.Checked[3] := False;
@@ -687,6 +706,18 @@ begin
   G := DetectGameDir(WizardForm.DirEdit.Text);
   if G <> '' then GameDirEdit.Text := G;
 
+  RendererPage := CreateInputOptionPage(
+    wpSelectComponents,
+    CustomMessage('RendTitle'),
+    CustomMessage('RendSub'),
+    CustomMessage('RendDesc'),
+    True,
+    False
+  );
+  RendererPage.Add(CustomMessage('RendCpu'));
+  RendererPage.Add(CustomMessage('RendGpu'));
+  RendererPage.SelectedValueIndex := 0;
+
   WizardForm.DirEdit.OnChange := @MontreDossier;
   MontreDossier(nil);
 end;
@@ -764,12 +795,35 @@ begin
   Result := Souci(WizardDirValue);
 end;
 
+procedure WritePluginIni(Dir: string; UseCpu: Boolean);
+var
+  Rend, Content: string;
+begin
+  if UseCpu then Rend := 'cpu' else Rend := 'gpu';
+  Content :=
+    '[discordleonida]' + #13#10 +
+    '; WebView2 renderer: cpu (recommended, zero GPU / DLSS FG conflict) or gpu' + #13#10 +
+    'renderer = ' + Rend + #13#10 +
+    '; Lite mode disables voice calls and screen sharing for maximum FPS' + #13#10 +
+    'mode = lite' + #13#10 +
+    '; In-game HUD notifications while the phone is put away' + #13#10 +
+    'notifications = true' + #13#10 +
+    '; Pause keyboard hotkeys of other mods while Discord is open (OFF by default; toggle in Menu > Lite & Display)' + #13#10 +
+    'block_other_mods = false' + #13#10;
+  ForceDirectories(AddBackslash(Dir) + 'plugins');
+  SaveStringToFile(AddBackslash(Dir) + 'plugins\phone_discord.ini', UTF8Encode(Content), False);
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   Rac, G, Gd: string;
+  UseCpu: Boolean;
 begin
   if CurStep <> ssPostInstall then Exit;
   Rac := AddBackslash(WizardDirValue);
+  UseCpu := (RendererPage = nil) or (RendererPage.SelectedValueIndex = 0);
+  if TargetClassic() then WritePluginIni(Rac, UseCpu);
+  if TargetNative() then WritePluginIni(Rac + 'native', UseCpu);
   G := RemoveBackslashUnlessRoot(Trim(GameDirEdit.Text));
   if EstZoneJeu(G) and (not EstZoneJeu(Rac)) then
   begin

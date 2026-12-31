@@ -16,7 +16,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_VERSION = "0.9.2"
+DEFAULT_VERSION = "0.9.3"
 DEFAULT_VISE_DIR = Path(os.environ.get("VISE_RUNTIME_DIR", r"D:\Kiffeur\runtime\native"))
 ISCC_CANDIDATES = (
     Path(r"C:\Users\t12lve\AppData\Local\Programs\Inno Setup 6\ISCC.exe"),

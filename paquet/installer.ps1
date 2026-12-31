@@ -1,12 +1,14 @@
-﻿# Installe ou retire DiscordLeonida (v0.9.2) dans votre lanceur GTA VI (Tequila, VODKA, Darner, LMB, Beddie).
+﻿# Installe ou retire DiscordLeonida Lite (v0.9.3) dans votre lanceur GTA VI (Tequila, VODKA, Darner, LMB, Beddie).
 # Ne touche ni aux sauvegardes, ni à VISE, ni à votre session phone_discord_data\ (sauf -PurgeSession).
 #   installer.ps1 [-Retirer] [-PurgeSession] [-Lanceur <dossier>] [-Jeu <dossier>]
-#                 [-InstallVise] [-InstallMnk] [-InstallVfs]
+#                 [-Renderer cpu|gpu] [-InstallVise] [-InstallMnk] [-InstallVfs]
 param(
     [switch]$Retirer,
     [switch]$PurgeSession,
     [string]$Lanceur,
     [string]$Jeu,
+    [ValidateSet('cpu', 'gpu')]
+    [string]$Renderer = 'cpu',
     [switch]$InstallVise,
     [switch]$InstallMnk,
     [switch]$InstallVfs
@@ -190,10 +192,13 @@ try {
     $viseOk = (Test-ViseMinVersion $vNative ([version]'1.2.2')) -or (Test-ViseMinVersion $vClassic ([version]'1.2.2'))
     $wvVer = Get-WebView2Version
 
-    Write-Host "=== DiscordLeonida v0.9.2 ==="
+    Write-Host "=== DiscordLeonida Lite v0.9.3 ==="
     Write-Host ((Dire "Lanceur détecté  : " "Detected runner  : ") + "$runner ($Lanceur)")
     Write-Host ("  VISE (>= 1.2.2)  : " + $(if ($viseOk) { "v$vDetected [OK]" } elseif ($hasClassicVise -or $hasNativeVise) { "v$vDetected " + (Dire "[ANCIEN - MAJ conseillée]" "[OUTDATED - update recommended]") } else { Dire "[MANQUANT]" "[MISSING]" }))
     Write-Host ("  Edge WebView2    : " + $(if ($wvVer) { "v$wvVer [OK]" } else { Dire "[MANQUANT - https://developer.microsoft.com/microsoft-edge/webview2/]" "[MISSING - https://developer.microsoft.com/microsoft-edge/webview2/]" }))
+    if (-not $Retirer) {
+        Write-Host ((Dire "  Rendu WebView2   : " "  WebView2 render  : ") + $Renderer.ToUpperInvariant() + $(if ($Renderer -eq 'cpu') { Dire " (recommandé — fluide avec DLSS FG / RT)" " (recommended — smooth with DLSS FG / RT)" } else { Dire " (accélération matérielle GPU)" " (GPU hardware acceleration)" }))
+    }
 
     if (-not $Retirer -and ($InstallVise -or $InstallMnk -or $InstallVfs)) {
         $depsSrc = Join-Path $PSScriptRoot '_deps_vise'
@@ -225,10 +230,11 @@ try {
 
     foreach ($m in $moteurs) {
         $dstAsi = Join-Path $m 'plugins\phone_discord.asi'
+        $dstIni = Join-Path $m 'plugins\phone_discord.ini'
         $dstLuau = Join-Path $m 'scripts\phone_discord.luau'
         $dstDir = Join-Path $m 'scripts\phone_discord'
         if ($Retirer) {
-            foreach ($p in @($dstAsi, $dstLuau, $dstDir)) {
+            foreach ($p in @($dstAsi, $dstIni, $dstLuau, $dstDir)) {
                 if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force }
             }
             if ($PurgeSession) {
@@ -242,9 +248,21 @@ try {
         New-Item -ItemType Directory -Force (Join-Path $m 'scripts') | Out-Null
         Copy-Item -LiteralPath $srcAsi -Destination $dstAsi -Force
         Copy-Item -LiteralPath $srcLuau -Destination $dstLuau -Force
+        $iniContent = @(
+            "[discordleonida]",
+            "; WebView2 renderer: cpu (recommended, zero GPU / DLSS FG conflict) or gpu",
+            "renderer = $Renderer",
+            "; Lite mode disables voice calls and screen sharing for maximum FPS",
+            "mode = lite",
+            "; In-game HUD notifications while the phone is put away",
+            "notifications = true",
+            "; Pause keyboard hotkeys of other mods while Discord is open (OFF by default; toggle in Menu > Lite & Display)",
+            "block_other_mods = false"
+        ) -join "`r`n"
+        [System.IO.File]::WriteAllText($dstIni, $iniContent + "`r`n", (New-Object System.Text.UTF8Encoding($false)))
         if (Test-Path -LiteralPath $dstDir) { Remove-Item -LiteralPath $dstDir -Recurse -Force }
         Copy-Item -LiteralPath $srcDir -Destination $dstDir -Recurse -Force
-        Write-Host ((Dire "Installé : " "Installed: ") + $m)
+        Write-Host ((Dire "Installé : " "Installed: ") + "$m (Lite / $($Renderer.ToUpperInvariant()))")
     }
 
     if (-not $Retirer -and -not $wvVer) {

@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DiscordLeonida Lite v0.9.3 — Guide &amp; Tutoriel GTA VI</title>
+<meta name="description" content="Discord natif en version Lite sur le téléphone 3D de GTA VI : rendu CPU fluide avec DLSS FG, notifications téléphone rangé, et connexion QR Code par dézoom.">
+<link rel="icon" href="./assets/icon.png" type="image/png">
+<style>
+:root {
+  --bg-rail: #1e1f22;
+  --bg-sidebar: #2b2d31;
+  --bg-main: #313338;
+  --bg-card: #2b2d31;
+  --bg-card-deep: #1e1f22;
+  --bg-hover: #35373c;
+  --bg-active: #404249;
+  --bg-input: #383a40;
+  --border: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.12);
+  --text-normal: #dbdee1;
+  --text-strong: #f2f3f5;
+  --text-muted: #949ba4;
+  --blurple: #5865f2;
+  --blurple-hover: #4752c4;
+  --blurple-soft: rgba(88, 101, 242, 0.16);
+  --green: #23a55a;
+  --green-soft: rgba(35, 165, 90, 0.16);
+  --amber: #f0b232;
+  --amber-soft: rgba(240, 178, 50, 0.14);
+  --red: #f23f43;
+  --red-soft: rgba(242, 63, 67, 0.14);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --font: "gg sans", "Noto Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg-rail);
+  color: var(--text-normal);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: #00a8fc; text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  background: #1e1f22;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: #e3e5e8;
+}
+pre {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  background: #1e1f22;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+  color: #dbdee1;
+}
+pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: #1e1f22;
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,0.45);
+  color: #f2f3f5;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 72px 252px 1fr;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Left Server Rail */
+.rail {
+  background: var(--bg-rail);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0;
+  gap: 8px;
+  border-right: 1px solid rgba(0,0,0,0.28);
+  overflow-y: auto;
+}
+.rail-item {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--bg-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-radius .16s ease, background .16s ease;
+  color: var(--text-normal);
+  border: 0;
+  padding: 0;
+}
+.rail-item:hover, .rail-item.active {
+  border-radius: 16px;
+  background: var(--blurple);
+  color: #fff;
+}
+.rail-item.active::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  width: 4px;
+  height: 36px;
+  border-radius: 0 4px 4px 0;
+  background: #fff;
+}
+.rail-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.rail-sep {
+  width: 32px;
+  height: 2px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  margin: 2px 0;
+}
+
+/* Channel Sidebar */
+.sidebar {
+  background: var(--bg-sidebar);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-right: 1px solid rgba(0,0,0,0.22);
+}
+.guild-header {
+  height: 52px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(0,0,0,0.28);
+  font-weight: 700;
+  color: var(--text-strong);
+  letter-spacing: -0.01em;
+}
+.badge-ver {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--blurple);
+  color: #fff;
+}
+.channels {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 8px;
+}
+.cat {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  padding: 10px 8px 5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.cat:first-child { padding-top: 2px; }
+.chan {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  margin-bottom: 2px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background .12s, color .12s;
+}
+.chan:hover { background: var(--bg-hover); color: var(--text-normal); }
+.chan.active { background: var(--bg-active); color: var(--text-strong); font-weight: 600; }
+.chan .hash { color: var(--text-muted); font-weight: 700; font-size: 16px; width: 16px; text-align: center; flex: none; }
+.chan.active .hash { color: var(--text-normal); }
+.chan .pill {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+.chan .pill.cpu { background: var(--green); }
+
+.user-panel {
+  height: 54px;
+  background: #232428;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-top: 1px solid rgba(0,0,0,0.22);
+}
+.user-avatar {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+}
+.user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.status-dot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 2px solid #232428;
+}
+.user-meta { min-width: 0; flex: 1; }
+.user-name { font-size: 13px; font-weight: 700; color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-sub { font-size: 11px; color: var(--green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Main Stage */
+.stage {
+  background: var(--bg-main);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.topbar {
+  height: 52px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid rgba(0,0,0,0.26);
+  flex: none;
+}
+.menu-btn {
+  display: none;
+  background: var(--bg-hover);
+  color: var(--text-strong);
+  border: 0;
+  border-radius: 6px;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.topbar-hash { font-size: 20px; font-weight: 700; color: var(--text-muted); }
+.topbar-title { font-weight: 700; color: var(--text-strong); font-size: 15.5px; }
+.topbar-topic {
+  color: var(--text-muted);
+  font-size: 13px;
+  padding-left: 12px;
+  margin-left: 4px;
+  border-left: 1px solid var(--border-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.lang-toggle {
+  display: inline-flex;
+  background: var(--bg-rail);
+  border-radius: 6px;
+  padding: 2px;
+  border: 1px solid var(--border);
+}
+.lang-toggle button {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: 700 12px var(--font);
+  padding: 4px 9px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.lang-toggle button.active { background: var(--blurple); color: #fff; }
+.gh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--blurple);
+  color: #fff !important;
+  font-weight: 600;
+  font-size: 13px;
+  text-decoration: none !important;
+  transition: background .12s;
+}
+.gh-btn:hover { background: var(--blurple-hover); }
+
+/* Chat Feed */
+.feed {
+  flex: 1;
+  overflow-y: auto;
+  padding: 22px 26px 40px;
+  scroll-behavior: smooth;
+}
+.feed-inner { max-width: 920px; margin: 0 auto; }
+
+.channel-hero {
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+.hero-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--bg-active);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.hero-icon img { width: 100%; height: 100%; object-fit: cover; }
+.channel-hero h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-strong);
+  letter-spacing: -0.02em;
+}
+.channel-hero p { margin: 0; color: var(--text-muted); font-size: 15px; }
+
+/* Message block */
+.msg {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  gap: 14px;
+  padding: 12px 10px;
+  border-radius: var(--radius-md);
+  margin-bottom: 8px;
+}
+.msg:hover { background: rgba(0, 0, 0, 0.08); }
+.msg-av {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--blurple);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: #fff;
+  margin-top: 2px;
+}
+.msg-av img { width: 100%; height: 100%; object-fit: cover; }
+.msg-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+.msg-author { font-weight: 700; color: var(--text-strong); font-size: 15px; }
+.bot-tag {
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--blurple);
+  color: #fff;
+  padding: 1px 5px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+.bot-tag.pin { background: var(--red); }
+.bot-tag.green { background: var(--green); }
+.msg-time { font-size: 12px; color: var(--text-muted); }
+.msg-body p { margin: 0 0 8px; }
+.msg-body p:last-child { margin-bottom: 0; }
+
+/* Discord Embed Card */
+.embed {
+  margin-top: 8px;
+  background: var(--bg-card);
+  border-left: 4px solid var(--blurple);
+  border-radius: 4px 8px 8px 4px;
+  padding: 14px 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+}
+.embed.qr { border-left-color: var(--amber); background: linear-gradient(135deg, rgba(240,178,50,0.08), var(--bg-card) 48%); }
+.embed.green { border-left-color: var(--green); }
+.embed.red { border-left-color: var(--red); }
+.embed-title {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--text-strong);
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.embed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.field {
+  background: rgba(0,0,0,0.16);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.field-k {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.field-v { font-size: 14px; color: var(--text-strong); }
+
+/* QR Spotlight Interactive Simulator */
+.qr-sim {
+  margin-top: 12px;
+  background: #1e1f22;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+.qr-sim-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.qr-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.qr-pill {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-sidebar);
+  color: var(--text-normal);
+  font: 700 13px var(--font);
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all .14s;
+}
+.qr-pill:hover { background: var(--bg-hover); }
+.qr-pill.active { background: var(--blurple); border-color: var(--blurple); color: #fff; }
+.qr-pill.qr-hl.active { background: var(--green); border-color: var(--green); }
+
+.phone-stage {
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  gap: 18px;
+  align-items: center;
+}
+.phone-bezel {
+  background: #0c0d11;
+  border: 5px solid #2b2d31;
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+}
+.phone-top {
+  height: 36px;
+  background: #0e1016;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f2f3f5;
+}
+.phone-screen {
+  height: 280px;
+  background: radial-gradient(circle at 25% 20%, #4b55d6, #282c6e 55%, #191b3a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  position: relative;
+}
+.dc-card {
+  background: #313338;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+  transition: transform .22s ease;
+}
+.dc-form { flex: 1; min-width: 0; }
+.dc-form-t { font-size: 11px; font-weight: 700; color: #fff; text-align: center; margin-bottom: 6px; }
+.dc-in { height: 18px; background: #1e1f22; border-radius: 3px; margin-bottom: 5px; }
+.dc-btn { height: 20px; background: var(--blurple); border-radius: 3px; font-size: 9px; font-weight: 700; color: #fff; display: flex; align-items: center; justify-content: center; }
+.dc-qr {
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: width .22s ease, opacity .2s ease;
+}
+.phone-screen[data-zoom="0.75"] .dc-card { transform: scale(0.92); }
+.phone-screen[data-zoom="0.65"] .dc-card { transform: scale(0.84); }
+.phone-screen[data-zoom="0.75"] .dc-qr,
+.phone-screen[data-zoom="0.65"] .dc-qr {
+  width: 82px;
+  opacity: 1;
+}
+.qr-box {
+  width: 66px;
+  height: 66px;
+  background: #fff;
+  border-radius: 5px;
+  padding: 5px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: 2px;
+}
+.qr-box span { background: #111; border-radius: 1px; }
+.qr-box span.w { background: #fff; }
+.qr-cap { font-size: 8.5px; color: #dbdee1; font-weight: 700; margin-top: 4px; text-align: center; white-space: nowrap; }
+.zoom-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(12,13,17,0.82);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.16);
+}
+
+.qr-steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.qr-steps li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--blurple);
+  color: #fff;
+  font-weight: 800;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-top: 1px;
+}
+.step-num.ok { background: var(--green); }
+
+/* Controls Table */
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.tbl th, .tbl td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.tbl th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  background: rgba(0,0,0,0.15);
+}
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl tr.hl td { background: var(--amber-soft); }
+
+/* Screenshots gallery */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.shot {
+  background: #1e1f22;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.shot img { width: 100%; height: auto; display: block; }
+.shot figcaption {
+  padding: 8px 10px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+
+/* Reaction pills */
+.reactions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.react {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--blurple-soft);
+  border: 1px solid rgba(88,101,242,0.45);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #dee0fc;
+}
+
+.section-anchor { scroll-margin-top: 18px; }
+.hidden { display: none !important; }
+
+/* Bottom fake chat bar */
+.composer {
+  padding: 12px 24px 16px;
+  flex: none;
+}
+.composer-box {
+  max-width: 920px;
+  margin: 0 auto;
+  background: var(--bg-input);
+  border-radius: 8px;
+  padding: 11px 16px;
+  color: var(--text-muted);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.composer-box a { font-weight: 700; white-space: nowrap; }
+
+/* Mobile drawer */
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .rail, .sidebar { display: none; }
+  .app.drawer-open .sidebar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    top: 52px;
+    bottom: 0;
+    width: 270px;
+    z-index: 40;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+  }
+  .menu-btn { display: inline-flex; }
+  .topbar-topic { display: none; }
+  .phone-stage { grid-template-columns: 1fr; }
+  .feed { padding: 16px 14px 32px; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- Server Rail -->
+  <nav class="rail" aria-label="Servers">
+    <button class="rail-item active" title="DiscordLeonida" onclick="jump('sec-welcome')">
+      <img src="./assets/icon.png" alt="DiscordLeonida">
+    </button>
+    <div class="rail-sep"></div>
+    <button class="rail-item" title="QR Code Zoom" onclick="jump('sec-qr')" style="font-weight:800;font-size:13px">QR</button>
+    <button class="rail-item" title="Lite CPU" onclick="jump('sec-lite')" style="font-weight:800;font-size:12px">CPU</button>
+    <a class="rail-item" title="GitHub" href="https://github.com/t12lve/discordleonida" target="_blank" rel="noopener">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.07.78 2.16v3.2c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+    </a>
+  </nav>
+
+  <!-- Channel Sidebar -->
+  <aside class="sidebar">
+    <div class="guild-header">
+      <span>DiscordLeonida</span>
+      <span class="badge-ver">v0.9.3 Lite</span>
+    </div>
+    <div class="channels">
+      <div class="cat" data-fr="Démarrage" data-en="Getting Started">Démarrage</div>
+      <button class="chan active" data-target="sec-welcome" onclick="jump('sec-welcome', this)">
+        <span class="hash">#</span><span data-fr="bienvenue" data-en="welcome">bienvenue</span>
+      </button>
+      <button class="chan" data-target="sec-qr" onclick="jump('sec-qr', this)">
+        <span class="hash">#</span><span data-fr="connexion-qr-code" data-en="qr-code-login">connexion-qr-code</span>
+        <span class="pill">IMPORTANT</span>
+      </button>
+      <button class="chan" data-target="sec-install" onclick="jump('sec-install', this)">
+        <span class="hash">#</span><span data-fr="installation" data-en="installation">installation</span>
+      </button>
+
+      <div class="cat" data-fr="Utilisation &amp; Perfs" data-en="Usage &amp; Performance">Utilisation &amp; Perfs</div>
+      <button class="chan" data-target="sec-controls" onclick="jump('sec-controls', this)">
+        <span class="hash">#</span><span data-fr="controles" data-en="controls">controles</span>
+      </button>
+      <button class="chan" data-target="sec-lite" onclick="jump('sec-lite', this)">
+        <span class="hash">#</span><span data-fr="lite-cpu-notifs" data-en="lite-cpu-notifs">lite-cpu-notifs</span>
+        <span class="pill cpu">CPU</span>
+      </button>
+      <button class="chan" data-target="sec-screens" onclick="jump('sec-screens', this)">
+        <span class="hash">#</span><span data-fr="apercu-interface" data-en="ui-preview">apercu-interface</span>
+      </button>
+
+      <div class="cat" data-fr="Sécurité &amp; Crédits" data-en="Security &amp; Credits">Sécurité &amp; Crédits</div>
+      <button class="chan" data-target="sec-faq" onclick="jump('sec-faq', this)">
+        <span class="hash">#</span><span data-fr="securite-credits" data-en="security-credits">securite-credits</span>
+      </button>
+    </div>
+
+    <div class="user-panel">
+      <div class="user-avatar">
+        <img src="./assets/icon.png" alt="Bot">
+        <span class="status-dot"></span>
+      </div>
+      <div class="user-meta">
+        <div class="user-name">DiscordLeonida</div>
+        <div class="user-sub" data-fr="Lite • CPU • En ligne" data-en="Lite • CPU • Online">Lite • CPU • En ligne</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Chat Area -->
+  <main class="stage">
+    <header class="topbar">
+      <button class="menu-btn" onclick="document.getElementById('app').classList.toggle('drawer-open')" aria-label="Menu">☰</button>
+      <span class="topbar-hash">#</span>
+      <span class="topbar-title" id="top-title" data-fr="guide-complet" data-en="full-guide">guide-complet</span>
+      <span class="topbar-topic" data-fr="Discord natif sur le téléphone 3D de GTA VI — Dézoomez pour le QR Code !" data-en="Native Discord on GTA VI's 3D phone — Zoom out for the QR Code!">Discord natif sur le téléphone 3D de GTA VI — Dézoomez pour le QR Code !</span>
+      <div class="topbar-actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button id="btn-fr" class="active" onclick="setLang('fr')">FR</button>
+          <button id="btn-en" onclick="setLang('en')">EN</button>
+        </div>
+        <a class="gh-btn" href="https://github.com/t12lve/discordleonida" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </header>
+
+    <div class="feed" id="feed">
+      <div class="feed-inner">
+
+        <!-- HERO / BIENVENUE -->
+        <section id="sec-welcome" class="channel-hero section-anchor">
+          <div class="hero-icon"><img src="./assets/icon.png" alt="DiscordLeonida"></div>
+          <h1 data-fr="Bienvenue dans #discord-leonida !" data-en="Welcome to #discord-leonida!">Bienvenue dans #discord-leonida !</h1>
+          <p data-fr="Utilisez votre vrai compte Discord directement sur le téléphone 3D dans GTA VI — en version Lite (CPU par défaut) pour garder vos FPS avec DLSS Frame Gen &amp; Ray Tracing." data-en="Use your real Discord account directly on GTA VI's 3D phone — in Lite mode (CPU by default) to keep your FPS smooth with DLSS Frame Gen &amp; Ray Tracing.">Utilisez votre vrai compte Discord directement sur le téléphone 3D dans GTA VI — en version Lite (CPU par défaut) pour garder vos FPS avec DLSS Frame Gen &amp; Ray Tracing.</p>
+        </section>
+
+        <!-- MSG 1: INTRO -->
+        <article class="msg">
+          <div class="msg-av"><img src="./assets/icon.png" alt="DiscordLeonida"></div>
+          <div class="msg-body">
+            <div class="msg-head">
+              <span class="msg-author">DiscordLeonida</span>
+              <span class="bot-tag">APP</span>
+              <span class="msg-time">v0.9.3 Lite</span>
+            </div>
+            <p data-fr="Fork officiel de <strong>CodeChrisB/DiscordPhoneMod</strong> pensé pour les performances et le confort en jeu : interface mobile <strong>Onyx</strong>, <strong>dézoom QR Code</strong> intégré, <strong>rendu CPU par défaut</strong> (choix CPU/GPU dans l’installeur), <strong>notifications HUD</strong> même téléphone rangé, et blocage optionnel des raccourcis des autres mods." data-en="Official fork of <strong>CodeChrisB/DiscordPhoneMod</strong> tuned for FPS and usability: <strong>Onyx</strong> mobile chrome, built-in <strong>QR-code zoom-out</strong>, <strong>CPU renderer by default</strong> (CPU/GPU picker in the installer), <strong>in-game HUD notifications</strong> while the phone is away, and optional pause for other mods' hotkeys.">Fork officiel de <strong>CodeChrisB/DiscordPhoneMod</strong> pensé pour les performances et le confort en jeu : interface mobile <strong>Onyx</strong>, <strong>dézoom QR Code</strong> intégré, <strong>rendu CPU par défaut</strong> (choix CPU/GPU dans l’installeur), <strong>notifications HUD</strong> même téléphone rangé, et blocage optionnel des raccourcis des autres mods.</p>
+            <div class="embed">
+              <div class="embed-title" data-fr="⚡ En résumé — Ce que fait la v0.9.3 Lite" data-en="⚡ At a glance — What v0.9.3 Lite brings">⚡ En résumé — Ce que fait la v0.9.3 Lite</div>
+              <div class="embed-grid">
+                <div class="field">
+                  <div class="field-k" data-fr="Connexion rapide" data-en="Fast Login">Connexion rapide</div>
+                  <div class="field-v" data-fr="Dézoom QR Code (75% / 65%) + retour auto à 100%" data-en="QR Code zoom-out (75% / 65%) + auto reset to 100%">Dézoom QR Code (75% / 65%) + retour auto à 100%</div>
+                </div>
+                <div class="field">
+                  <div class="field-k" data-fr="Performances" data-en="Performance">Performances</div>
+                  <div class="field-v" data-fr="Mode Lite + rendu CPU par défaut (zéro conflit DLSS FG / RT)" data-en="Lite mode + CPU rendering by default (zero DLSS FG / RT stall)">Mode Lite + rendu CPU par défaut (zéro conflit DLSS FG / RT)</div>
+                </div>
+                <div class="field">
+                  <div class="field-k" data-fr="Téléphone rangé" data-en="Phone Put Away">Téléphone rangé</div>
+                  <div class="field-v" data-fr="Notifications HUD natives GTA VI + 0 capture GPU" data-en="Native GTA VI HUD alerts + 0 GPU captures">Notifications HUD natives GTA VI + 0 capture GPU</div>
+                </div>
+              </div>
+            </div>
+            <div class="reactions">
+              <span class="react">📱 GTA VI 1.0.2.1</span>
+              <span class="react">⚡ VISE &ge; 1.2.2</span>
+              <span class="react">🔒 discord.com only</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- MSG 2: QR CODE SPOTLIGHT (MAJOR EMPHASIS!) -->
+        <article id="sec-qr" class="msg section-anchor">
+          <div class="msg-av"><img src="./assets/icon.png" alt="QR Guide"></div>
+          <div class="msg-body">
+            <div class="msg-head">
+              <span class="msg-author" data-fr="Guide QR Code" data-en="QR Code Guide">Guide QR Code</span>
+              <span class="bot-tag pin" data-fr="ÉPINGLÉ" data-en="PINNED">ÉPINGLÉ</span>
+              <span class="msg-time" data-fr="À lire avant la première connexion" data-en="Read before first login">À lire avant la première connexion</span>
+            </div>
+            <p data-fr="<strong>Astuce n°1 : pourquoi vous ne voyez pas le QR Code à l’ouverture ?</strong><br>Sur l’écran du téléphone 3D (690 px), Discord charge sa mise en page mobile à <code>100%</code> qui masque le bloc QR Code. <strong>Il suffit de dézoomer d’un cran (75% ou 65%)</strong> pour que le vrai QR Code Discord apparaisse instantanément !" data-en="<strong>#1 Tip: why is the QR Code hidden at first?</strong><br>On the 3D phone screen (690 px), Discord loads its mobile layout at <code>100%</code> which hides the QR login panel. <strong>Simply zoom out one step (75% or 65%)</strong> and Discord's real QR Code appears immediately!"><strong>Astuce n°1 : pourquoi vous ne voyez pas le QR Code à l’ouverture ?</strong><br>Sur l’écran du téléphone 3D (690 px), Discord charge sa mise en page mobile à <code>100%</code> qui masque le bloc QR Code. <strong>Il suffit de dézoomer d’un cran (75% ou 65%)</strong> pour que le vrai QR Code Discord apparaisse instantanément !</p>
+
+            <div class="embed qr">
+              <div class="embed-title" data-fr="📷 Connexion par QR Code — Dézoomez d’un cran !" data-en="📷 QR Code Login — Zoom Out One Step!">📷 Connexion par QR Code — Dézoomez d’un cran !</div>
+
+              <div class="embed-grid">
+                <div class="field">
+                  <div class="field-k" data-fr="Clavier AZERTY (FR)" data-en="AZERTY Keyboard (FR)">Clavier AZERTY (FR)</div>
+                  <div class="field-v"><kbd>Ctrl</kbd> + <kbd>-</kbd> <small data-fr="(pavé num.)" data-en="(numpad)">(pavé num.)</small> &nbsp;ou&nbsp; <kbd>Ctrl</kbd> + <kbd>6</kbd></div>
+                </div>
+                <div class="field">
+                  <div class="field-k" data-fr="Clavier QWERTY" data-en="QWERTY Keyboard">Clavier QWERTY</div>
+                  <div class="field-v"><kbd>Ctrl</kbd> + <kbd>-</kbd> &nbsp;•&nbsp; <span data-fr="Réinitialiser :" data-en="Reset:">Réinitialiser :</span> <kbd>Ctrl</kbd> + <kbd>0</kbd></div>
+                </div>
+                <div class="field">
+                  <div class="field-k" data-fr="Manette" data-en="Controller">Manette</div>
+                  <div class="field-v"><kbd>LB</kbd> <span data-fr="(dézoomer)" data-en="(zoom out)">(dézoomer)</span> &nbsp;/&nbsp; <kbd>RB</kbd> <span data-fr="(zoomer)" data-en="(zoom in)">(zoomer)</span></div>
+                </div>
+                <div class="field">
+                  <div class="field-k" data-fr="Sans raccourci (Menu)" data-en="No Shortcut (Menu)">Sans raccourci (Menu)</div>
+                  <div class="field-v" data-fr="Menu <code>≡</code> → <strong>Lite &amp; Display</strong> → <strong>Zoom 75%</strong>" data-en="Menu <code>≡</code> → <strong>Lite &amp; Display</strong> → <strong>Zoom 75%</strong>">Menu <code>≡</code> → <strong>Lite &amp; Display</strong> → <strong>Zoom 75%</strong></div>
+                </div>
+              </div>
+
+              <!-- Interactive Simulator -->
+              <div class="qr-sim">
+                <div class="qr-sim-bar">
+                  <strong style="color:#f2f3f5;font-size:13.5px" data-fr="Testez l’effet du dézoom en direct :" data-en="Try the zoom-out effect live:">Testez l’effet du dézoom en direct :</strong>
+                  <div class="qr-pills">
+                    <button class="qr-pill active" id="z-100" onclick="setZoom('1.00')">100% <span data-fr="(Défaut — sans QR)" data-en="(Default — no QR)">(Défaut — sans QR)</span></button>
+                    <button class="qr-pill qr-hl" id="z-075" onclick="setZoom('0.75')">75% <span data-fr="(QR Code visible !)" data-en="(QR Code visible!)">(QR Code visible !)</span></button>
+                    <button class="qr-pill qr-hl" id="z-065" onclick="setZoom('0.65')">65% <span data-fr="(QR large)" data-en="(QR wide)">(QR large)</span></button>
+                  </div>
+                </div>
+
+                <div class="phone-stage">
+                  <div class="phone-bezel">
+                    <div class="phone-top">
+                      <span>&lsaquo; &nbsp; Discord</span>
+                      <span>≡</span>
+                    </div>
+                    <div class="phone-screen" id="sim-screen" data-zoom="1.00">
+                      <div class="dc-card">
+                        <div class="dc-form">
+                          <div class="dc-form-t" data-fr="Ha, te revoilà !" data-en="Welcome back!">Ha, te revoilà !</div>
+                          <div class="dc-in"></div>
+                          <div class="dc-in"></div>
+                          <div class="dc-btn" data-fr="Connexion" data-en="Log In">Connexion</div>
+                        </div>
+                        <div class="dc-qr">
+                          <div class="qr-box" aria-hidden="true">
+                            <span></span><span></span><span></span><span class="w"></span><span></span>
+                            <span></span><span class="w"></span><span></span><span class="w"></span><span></span>
+                            <span></span><span></span><span></span><span></span><span class="w"></span>
+                            <span class="w"></span><span></span><span class="w"></span><span></span><span></span>
+                            <span></span><span class="w"></span><span></span><span></span><span></span>
+                          </div>
+                          <div class="qr-cap">QR Code</div>
+                        </div>
+                      </div>
+                      <span class="zoom-badge" id="sim-badge">Zoom 100%</span>
+                    </div>
+                  </div>
+
+                  <ol class="qr-steps">
+                    <li>
+                      <span class="step-num">1</span>
+                      <div data-fr="<strong>Ouvrez Discord</strong> sur le téléphone en jeu : vous arrivez sur la page de connexion." data-en="<strong>Open Discord</strong> on your in-game phone: you land on Discord's login screen."><strong>Ouvrez Discord</strong> sur le téléphone en jeu : vous arrivez sur la page de connexion.</div>
+                    </li>
+                    <li>
+                      <span class="step-num">2</span>
+                      <div data-fr="<strong>Dézoomez d’un cran</strong> (<kbd>Ctrl</kbd>+<kbd>-</kbd>, <kbd>Ctrl</kbd>+<kbd>6</kbd> AZERTY, <kbd>LB</kbd> manette ou <em>Menu → Zoom 75%</em>) pour afficher le QR Code." data-en="<strong>Zoom out once</strong> (<kbd>Ctrl</kbd>+<kbd>-</kbd>, <kbd>Ctrl</kbd>+<kbd>6</kbd> AZERTY, <kbd>LB</kbd> gamepad, or <em>Menu → Zoom 75%</em>) to reveal the QR Code."><strong>Dézoomez d’un cran</strong> (<kbd>Ctrl</kbd>+<kbd>-</kbd>, <kbd>Ctrl</kbd>+<kbd>6</kbd> AZERTY, <kbd>LB</kbd> manette ou <em>Menu → Zoom 75%</em>) pour afficher le QR Code.</div>
+                    </li>
+                    <li>
+                      <span class="step-num">3</span>
+                      <div data-fr="Sur votre <strong>vrai téléphone</strong> : Discord → <em>Vous</em> → <em>Paramètres</em> → <em>Scanner le code QR</em>, puis validez." data-en="On your <strong>real phone</strong>: Discord → <em>You</em> → <em>Settings</em> → <em>Scan QR Code</em>, then confirm.">Sur votre <strong>vrai téléphone</strong> : Discord → <em>Vous</em> → <em>Paramètres</em> → <em>Scanner le code QR</em>, puis validez.</div>
+                    </li>
+                    <li>
+                      <span class="step-num ok">✓</span>
+                      <div data-fr="<strong>Automatique !</strong> Dès que Discord ouvre vos salons, le zoom repasse tout seul à <code>100%</code> et votre session reste mémorisée en local." data-en="<strong>Automatic!</strong> As soon as Discord opens your channels, zoom automatically resets to <code>100%</code> and your session stays saved locally."><strong>Automatique !</strong> Dès que Discord ouvre vos salons, le zoom repasse tout seul à <code>100%</code> et votre session reste mémorisée en local.</div>
+                    </li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- MSG 3: INSTALLATION -->
+        <article id="sec-install" class="msg section-anchor">
+          <div class="msg-av"><img src="./assets/icon.png" alt="Install"></div>
+          <div class="msg-body">
+            <div class="msg-head">
+              <span class="msg-author" data-fr="Installation" data-en="Installation">Installation</span>
+              <span class="bot-tag green">SETUP</span>
+              <span class="msg-time" data-fr="Tequila • VODKA • Darner • LMB • Beddie" data-en="Tequila • VODKA • Darner • LMB • Beddie">Tequila • VODKA • Darner • LMB • Beddie</span>
+            </div>
+            <p data-fr="Fermez toujours GTA VI avant d’installer ou mettre à jour le mod. Votre session <code>phone_discord_data\</code>, <code>vise.ini</code> et vos autres mods ne sont jamais effacés." data-en="Always close GTA VI before installing or updating the mod. Your <code>phone_discord_data\</code> session, <code>vise.ini</code>, and other mods are never touched.">Fermez toujours GTA VI avant d’installer ou mettre à jour le mod. Votre session <code>phone_discord_data\</code>, <code>vise.ini</code> et vos autres mods ne sont jamais effacés.</p>
+            <div class="embed green">
+              <div class="embed-title" data-fr="🛠️ Deux méthodes d’installation" data-en="🛠️ Two Installation Methods">🛠️ Deux méthodes d’installation</div>
+              <div class="embed-grid">
+                <div class="field">
+                  <div class="field-k" data-fr="1. Installeur Windows (Recommandé)" data-en="1. Windows Installer (Recommended)">1. Installeur Windows (Recommandé)</div>
+                  <div class="field-v" data-fr="Lancez <code>DiscordLeonida-Setup-v0.9.3.exe</code> : détecte automatiquement votre lanceur (Classic &amp; Native), vérifie VISE &ge; 1.2.2 et WebView2, et propose le choix <strong>CPU (Recommandé)</strong> ou <strong>GPU</strong>." data-en="Run <code>DiscordLeonida-Setup-v0.9.3.exe</code>: auto-detects your runner (Classic &amp; Native), checks VISE &ge; 1.2.2 and WebView2, and lets you choose <strong>CPU (Recommended)</strong> or <strong>GPU</strong>.">Lancez <code>DiscordLeonida-Setup-v0.9.3.exe</code> : détecte automatiquement votre lanceur (Classic &amp; Native), vérifie VISE &ge; 1.2.2 et WebView2, et propose le choix <strong>CPU (Recommandé)</strong> ou <strong>GPU</strong>.</div>
+                </div>
+                <div class="field">
+                  <div class="field-k" data-fr="2. Pack Portable" data-en="2. Portable Pack">2. Pack Portable</div>
+                  <div class="field-v" data-fr="Décompressez le ZIP et double-cliquez sur <code>Installer.cmd</code> (ou <code>installer.ps1 -Renderer gpu</code> pour forcer le rendu GPU)." data-en="Unzip and double-click <code>Installer.cmd</code> (or run <code>installer.ps1 -Renderer gpu</code> to select GPU rendering).">Décompressez le ZIP et double-cliquez sur <code>Installer.cmd</code> (ou <code>installer.ps1 -Renderer gpu</code> pour forcer le rendu GPU).</div>
+                </div>
+              </div>
+              <pre><code># plugins\phone_discord.ini (généré automatiquement, modifiable à tout moment)
+[discordleonida]
+renderer = cpu           ; cpu (recommandé : zéro conflit GPU / DLSS FG) ou gpu
+mode = lite              ; lite (chat + notifs, appels &amp; partage d'écran désactivés)
+notifications = true     ; alertes HUD en jeu quand le téléphone est rangé
+block_other_mods = false ; pause des raccourcis des autres mods Discord ouvert</code></pre>
+            </div>
+          </div>
+        </article>
+
+        <!-- MSG 4: CONTROLS -->
+        <article id="sec-controls" class="msg section-anchor">
+          <div class="msg-av"><img src="./assets/icon.png" alt="Controls"></div>
+          <div class="msg-body">
+            <div class="msg-head">
+              <span class="msg-author" data-fr="Contrôles" data-en="Controls">Contrôles</span>
+              <span class="bot-tag">INPUT</span>
+              <span class="msg-time" data-fr="Clavier / Souris &amp; Manette" data-en="Keyboard / Mouse &amp; Gamepad">Clavier / Souris &amp; Manette</span>
+            </div>
+            <div class="embed">
+              <table class="tbl">
+                <thead>
+                  <tr>
+                    <th data-fr="Action" data-en="Action">Action</th>
+                    <th data-fr="Clavier / Souris" data-en="Keyboard / Mouse">Clavier / Souris</th>
+                    <th data-fr="Manette" data-en="Controller">Manette</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="hl">
+                    <td><strong data-fr="Dézoomer (QR Code) / Zoomer" data-en="Zoom out (QR Code) / Zoom in">Dézoomer (QR Code) / Zoomer</strong></td>
+                    <td><kbd>Ctrl</kbd> + <kbd>-</kbd> / <kbd>6</kbd> / <kbd>+</kbd> / <kbd>0</kbd></td>
+                    <td><kbd>LB</kbd> / <kbd>RB</kbd></td>
+                  </tr>
+                  <tr>
+                    <td data-fr="Déplacer le curseur" data-en="Move cursor">Déplacer le curseur</td>
+                    <td data-fr="Souris ou Flèches" data-en="Mouse or Arrow keys">Souris ou Flèches</td>
+                    <td data-fr="Stick gauche / Croix" data-en="Left stick / D-pad">Stick gauche / Croix</td>
+                  </tr>
+                  <tr>
+                    <td data-fr="Cliquer / Sélectionner" data-en="Click / Select text">Cliquer / Sélectionner</td>
+                    <td data-fr="Clic gauche / <kbd>Entrée</kbd> (maintenir pour sélectionner)" data-en="Left click / <kbd>Enter</kbd> (hold to select)">Clic gauche / <kbd>Entrée</kbd> (maintenir pour sélectionner)</td>
+                    <td data-fr="<kbd>A</kbd> (maintenir + stick)" data-en="<kbd>A</kbd> (hold + stick)"><kbd>A</kbd> (maintenir + stick)</td>
+                  </tr>
+                  <tr>
+                    <td data-fr="Faire défiler" data-en="Scroll">Faire défiler</td>
+                    <td data-fr="Molette / <kbd>PgUp</kbd> <kbd>PgDn</kbd>" data-en="Mouse wheel / <kbd>PgUp</kbd> <kbd>PgDn</kbd>">Molette / <kbd>PgUp</kbd> <kbd>PgDn</kbd></td>
+                    <td data-fr="Stick droit" data-en="Right stick">Stick droit</td>
+                  </tr>
+                  <tr>
+                    <td data-fr="Menu (Notifs, Zoom, Blocage mods)" data-en="Menu (Notifs, Zoom, Mod guard)">Menu (Notifs, Zoom, Blocage mods)</td>
+                    <td><kbd>Home</kbd> <span data-fr="ou bouton <code>≡</code>" data-en="or <code>≡</code> button">ou bouton <code>≡</code></span></td>
+                    <td><kbd>Y</kbd> <span data-fr="(appui court)" data-en="(tap)">(appui court)</span></td>
+                  </tr>
+                  <tr>
+                    <td data-fr="Retour" data-en="Back">Retour</td>
+                    <td data-fr="Clic droit / <kbd>Backspace</kbd>" data-en="Right click / <kbd>Backspace</kbd>">Clic droit / <kbd>Backspace</kbd></td>
+                    <td><kbd>B</kbd> <span data-fr="(appui court)" data-en="(tap)">(appui court)</span></td>
+                  </tr>
+                  <tr>
+                    <td data-fr="Clavier virtuel" data-en="On-screen keyboard">Clavier virtuel</td>
+                    <td>—</td>
+                    <td><kbd>X</kbd></td>
+                  </tr>
+                  <tr>
+                    <td data-fr="Recharger la page" data-en="Reload page">Recharger la page</td>
+                    <td><kbd>F5</kbd></td>
+                    <td data-fr="Dans le menu" data-en="In the menu">Dans le menu</td>
+                  </tr>
+                  <tr>
+                    <td data-fr="Fermer Discord" data-en="Close Discord">Fermer Discord</td>
+                    <td><kbd>End</kbd></td>
+                    <td data-fr="Maintenir <kbd>B</kbd>" data-en="Hold <kbd>B</kbd>">Maintenir <kbd>B</kbd></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+
+        <!-- MSG 5: LITE, CPU, NOTIFS & MOD GUARD -->
+        <article id="sec-lite" class="msg section-anchor">
+          <div class="msg-av"><img src="./assets/icon.png" alt="Lite"></div>
+          <div class="msg-body">
+            <div class="msg-head">
+              <span class="msg-author" data-fr="Performances &amp; Options Lite" data-en="Performance &amp; Lite Options">Performances &amp; Options Lite</span>
+              <span class="bot-tag green">CPU MODE</span>
+              <span class="msg-time" data-fr="Pensé pour DLSS Frame Gen &amp; RT" data-en="Built for DLSS Frame Gen &amp; RT">Pensé pour DLSS Frame Gen &amp; RT</span>
+            </div>
+            <div class="embed green">
+              <div class="embed-grid">
+                <div class="field">
+                  <div class="field-k" data-fr="Rendu CPU par défaut" data-en="CPU Renderer by Default">Rendu CPU par défaut</div>
+                  <div class="field-v" data-fr="WebView2 tourne sans toucher à la carte graphique (<code>--disable-gpu</code>) : évite les chutes de FPS et conflits WDDM avec DLSS Frame Generation 2x/4x et Ray Tracing." data-en="WebView2 runs off the GPU (<code>--disable-gpu</code>): prevents FPS drops and WDDM contention with DLSS Frame Generation 2x/4x and Ray Tracing.">WebView2 tourne sans toucher à la carte graphique (<code>--disable-gpu</code>) : évite les chutes de FPS et conflits WDDM avec DLSS Frame Generation 2x/4x et Ray Tracing.</div>
+                </div>
+                <div class="field">
+                  <div class="field-k" data-fr="Capture adaptative" data-en="Adaptive Capture">Capture adaptative</div>
+                  <div class="field-v" data-fr="~15 FPS max quand vous interagissez, ~2,5 FPS au repos, et <strong>0 capture</strong> dès que le téléphone est rangé." data-en="~15 FPS max while interacting, ~2.5 FPS at rest, and <strong>0 captures</strong> as soon as the phone is put away.">~15 FPS max quand vous interagissez, ~2,5 FPS au repos, et <strong>0 capture</strong> dès que le téléphone est rangé.</div>
+                </div>
+                <div class="field">
+                  <div class="field-k" data-fr="Notifs téléphone rangé" data-en="Notifications (Phone Away)">Notifs téléphone rangé</div>
+                  <div class="field-v" data-fr="Une fois Discord ouvert dans votre session, les MP et mentions affichent une <strong>alerte HUD native GTA VI</strong> même téléphone rangé (désactivable dans le menu)." data-en="Once opened in your session, DMs and mentions trigger a <strong>native GTA VI HUD alert</strong> even while the phone is put away (toggleable in Menu).">Une fois Discord ouvert dans votre session, les MP et mentions affichent une <strong>alerte HUD native GTA VI</strong> même téléphone rangé (désactivable dans le menu).</div>
+                </div>
+                <div class="field">
+                  <div class="field-k" data-fr="Raccourcis des autres mods" data-en="Other Mods' Hotkeys">Raccourcis des autres mods</div>
+                  <div class="field-v" data-fr="Désactivé par défaut. Activez <em>Block while Discord is open</em> dans <strong>Menu → Lite &amp; Display</strong> pour empêcher <code>O</code> (ForzaVICE), ShutterSix, etc. de réagir quand vous tapez dans Discord." data-en="Off by default. Enable <em>Block while Discord is open</em> in <strong>Menu → Lite &amp; Display</strong> to pause ForzaVICE (<code>O</code>), ShutterSix, etc. only while Discord is open.">Désactivé par défaut. Activez <em>Block while Discord is open</em> dans <strong>Menu → Lite &amp; Display</strong> pour empêcher <code>O</code> (ForzaVICE), ShutterSix, etc. de réagir quand vous tapez dans Discord.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- MSG 6: UI PREVIEW -->
+        <article id="sec-screens" class="msg section-anchor">
+          <div class="msg-av"><img src="./assets/icon.png" alt="UI"></div>
+          <div class="msg-body">
+            <div class="msg-head">
+              <span class="msg-author" data-fr="Aperçu de l’interface Onyx" data-en="Onyx UI Preview">Aperçu de l’interface Onyx</span>
+              <span class="bot-tag">UI</span>
+              <span class="msg-time" data-fr="Captures brutes 690×1206" data-en="Raw 690×1206 captures">Captures brutes 690×1206</span>
+            </div>
+            <div class="gallery">
+              <figure class="shot">
+                <img src="./assets/1-login.png" alt="Écran de connexion Discord" loading="lazy">
+                <figcaption data-fr="Écran de connexion (dézoomez pour le QR Code)" data-en="Login screen (zoom out for QR Code)">Écran de connexion (dézoomez pour le QR Code)</figcaption>
+              </figure>
+              <figure class="shot">
+                <img src="./assets/3-menu.png" alt="Menu principal Onyx" loading="lazy">
+                <figcaption data-fr="Menu Onyx — statut Lite • CPU visible d’un coup d’œil" data-en="Onyx Menu — Lite • CPU status at a glance">Menu Onyx — statut Lite • CPU visible d’un coup d’œil</figcaption>
+              </figure>
+              <figure class="shot">
+                <img src="./assets/4-media.png" alt="Réglages Lite & Display" loading="lazy">
+                <figcaption data-fr="Lite &amp; Display : Notifs, Blocage mods, Zoom QR, CPU" data-en="Lite &amp; Display: Notifs, Mod Guard, QR Zoom, CPU">Lite &amp; Display : Notifs, Blocage mods, Zoom QR, CPU</figcaption>
+              </figure>
+              <figure class="shot">
+                <img src="./assets/4-keys.png" alt="Aide aux contrôles" loading="lazy">
+                <figcaption data-fr="Rappels des raccourcis clavier / manette intégrés" data-en="Built-in keyboard &amp; controller shortcuts">Rappels des raccourcis clavier / manette intégrés</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+
+        <!-- MSG 7: SECURITY & CREDITS -->
+        <article id="sec-faq" class="msg section-anchor">
+          <div class="msg-av"><img src="./assets/icon.png" alt="Security"></div>
+          <div class="msg-body">
+            <div class="msg-head">
+              <span class="msg-author" data-fr="Sécurité, Confidentialité &amp; Crédits" data-en="Security, Privacy &amp; Credits">Sécurité, Confidentialité &amp; Crédits</span>
+              <span class="bot-tag red">SAFE</span>
+              <span class="msg-time" data-fr="Audit complet &amp; attribution" data-en="Audited &amp; attributed">Audit complet &amp; attribution</span>
+            </div>
+            <div class="embed red">
+              <div class="embed-title" data-fr="🔒 Confidentialité importante" data-en="🔒 Important Privacy Note">🔒 Confidentialité importante</div>
+              <p data-fr="• <strong>Verrouillage strict :</strong> seul <code>https://discord.com</code> et <code>https://discord.gg</code> peuvent s’ouvrir. Tout autre lien est bloqué.<br>• <strong>Ne partagez JAMAIS</strong> le dossier <code>phone_discord_data\</code> : il contient votre session locale WebView2.<br>• <strong>Stream / Vidéo :</strong> c’est votre vrai compte Discord, attention aux messages affichés à l’écran." data-en="• <strong>Strict domain lock:</strong> only <code>https://discord.com</code> and <code>https://discord.gg</code> can load. All other links are refused.<br>• <strong>NEVER share</strong> your <code>phone_discord_data\</code> folder: it stores your local WebView2 login.<br>• <strong>Streaming / Recording:</strong> this is your real Discord account—watch what appears on screen.">• <strong>Verrouillage strict :</strong> seul <code>https://discord.com</code> et <code>https://discord.gg</code> peuvent s’ouvrir. Tout autre lien est bloqué.<br>• <strong>Ne partagez JAMAIS</strong> le dossier <code>phone_discord_data\</code> : il contient votre session locale WebView2.<br>• <strong>Stream / Vidéo :</strong> c’est votre vrai compte Discord, attention aux messages affichés à l’écran.</p>
+            </div>
+            <div class="embed" style="margin-top:10px">
+              <div class="embed-title" data-fr="📜 Crédits &amp; Licence" data-en="📜 Credits &amp; License">📜 Crédits &amp; Licence</div>
+              <p data-fr="• <strong>Projet upstream :</strong> <a href='https://github.com/CodeChrisB/DiscordPhoneMod' target='_blank' rel='noopener'>CodeChrisB/DiscordPhoneMod</a> © CodeChrisB (tous droits upstream préservés).<br>• <strong>Modifications du fork (t12lve/discordleonida) :</strong> mode Lite, rendu CPU/GPU, notifications, ModGuard, UI Onyx, zoom QR Code et installeurs sous licence <strong>MIT</strong> (voir <a href='https://github.com/t12lve/discordleonida/blob/main/NOTICE.md' target='_blank' rel='noopener'>NOTICE.md</a>).<br>• Projet solo non officiel, sans affiliation avec Rockstar Games ni Discord Inc." data-en="• <strong>Upstream project:</strong> <a href='https://github.com/CodeChrisB/DiscordPhoneMod' target='_blank' rel='noopener'>CodeChrisB/DiscordPhoneMod</a> © CodeChrisB (all upstream rights preserved).<br>• <strong>Fork modifications (t12lve/discordleonida):</strong> Lite mode, CPU/GPU renderer, notifications, ModGuard, Onyx UI, QR-code zoom, and installers offered under the <strong>MIT License</strong> (see <a href='https://github.com/t12lve/discordleonida/blob/main/NOTICE.md' target='_blank' rel='noopener'>NOTICE.md</a>).<br>• Unofficial single-player fan project, not affiliated with Rockstar Games or Discord Inc.">• <strong>Projet upstream :</strong> <a href="https://github.com/CodeChrisB/DiscordPhoneMod" target="_blank" rel="noopener">CodeChrisB/DiscordPhoneMod</a> © CodeChrisB (tous droits upstream préservés).<br>• <strong>Modifications du fork (t12lve/discordleonida) :</strong> mode Lite, rendu CPU/GPU, notifications, ModGuard, UI Onyx, zoom QR Code et installeurs sous licence <strong>MIT</strong> (voir <a href="https://github.com/t12lve/discordleonida/blob/main/NOTICE.md" target="_blank" rel="noopener">NOTICE.md</a>).<br>• Projet solo non officiel, sans affiliation avec Rockstar Games ni Discord Inc.</p>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="composer-box">
+        <span data-fr="Astuce : sur l’écran de connexion Discord en jeu, appuyez sur Ctrl + - (ou Ctrl + 6 AZERTY / LB) pour afficher le QR Code." data-en="Tip: on Discord's in-game login screen, press Ctrl + - (or Ctrl + 6 AZERTY / LB) to reveal the QR Code.">Astuce : sur l’écran de connexion Discord en jeu, appuyez sur Ctrl + - (ou Ctrl + 6 AZERTY / LB) pour afficher le QR Code.</span>
+        <a href="https://github.com/t12lve/discordleonida" target="_blank" rel="noopener" data-fr="Voir le dépôt GitHub →" data-en="View GitHub Repo →">Voir le dépôt GitHub →</a>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<script>
+let lang = 'fr';
+
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  document.getElementById('btn-fr').classList.toggle('active', l === 'fr');
+  document.getElementById('btn-en').classList.toggle('active', l === 'en');
+  document.querySelectorAll('[data-fr][data-en]').forEach(el => {
+    el.innerHTML = el.dataset[l];
+  });
+  setZoom(document.getElementById('sim-screen').dataset.zoom || '1.00');
+}
+
+function setZoom(z) {
+  const scr = document.getElementById('sim-screen');
+  scr.dataset.zoom = z;
+  document.getElementById('z-100').classList.toggle('active', z === '1.00');
+  document.getElementById('z-075').classList.toggle('active', z === '0.75');
+  document.getElementById('z-065').classList.toggle('active', z === '0.65');
+  const pct = Math.round(parseFloat(z) * 100) + '%';
+  const badge = document.getElementById('sim-badge');
+  if (z === '1.00') {
+    badge.textContent = lang === 'fr' ? `Zoom ${pct} (QR masqué)` : `Zoom ${pct} (QR hidden)`;
+    badge.style.borderColor = 'rgba(255,255,255,0.16)';
+  } else {
+    badge.textContent = lang === 'fr' ? `Zoom ${pct} — QR prêt !` : `Zoom ${pct} — QR ready!`;
+    badge.style.borderColor = '#23a55a';
+  }
+}
+
+function jump(id, btn) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.querySelectorAll('.chan').forEach(c => c.classList.toggle('active', c.dataset.target === id));
+  const activeChan = document.querySelector(`.chan[data-target="${id}"]`);
+  if (activeChan) {
+    const label = activeChan.querySelector('span:nth-child(2)');
+    if (label) document.getElementById('top-title').textContent = label.textContent;
+  }
+  document.getElementById('app').classList.remove('drawer-open');
+}
+
+// Highlight active channel on scroll
+const feed = document.getElementById('feed');
+const secs = ['sec-welcome','sec-qr','sec-install','sec-controls','sec-lite','sec-screens','sec-faq'];
+feed.addEventListener('scroll', () => {
+  const top = feed.scrollTop + 120;
+  let cur = secs[0];
+  for (const id of secs) {
+    const el = document.getElementById(id);
+    if (el && el.offsetTop <= top) cur = id;
+  }
+  document.querySelectorAll('.chan').forEach(c => c.classList.toggle('active', c.dataset.target === cur));
+}, { passive: true });
+</script>
+</body>
+</html>

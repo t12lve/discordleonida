@@ -1,20 +1,20 @@
-**Discord as an app on your in-game phone in GTA 6.** Chat, join calls and share your gameplay while you walk or drive in Leonida.
+**Discord Lite as an app on your in-game phone in GTA 6.** Read and send real messages in Leonida, receive in-game HUD notifications even when your phone is put away, and keep your FPS intact.
 
-> **Official fork of [CodeChrisB/DiscordPhoneMod](https://github.com/CodeChrisB/DiscordPhoneMod) (`DiscordLeonida`)** — original mod & architecture by **CodeChrisB**. This fork adds an Onyx mobile UI chrome calibrated for the 3D handset screen, QR-code login zoom-out (`0.75` / `0.65`), turnkey Inno Setup 6 / portable installers, and explicit attribution/licensing notices (see [NOTICE.md](NOTICE.md)).
+> 📖 **Interactive Discord-style Guide & QR Code Zoom Tutorial:** **https://t12lve.github.io/discordleonida/**  
+> **Official fork of [CodeChrisB/DiscordPhoneMod](https://github.com/CodeChrisB/DiscordPhoneMod) (`DiscordLeonida Lite v0.9.3`)** — original mod & architecture by **CodeChrisB**. This fork adds a **Lite performance mode** (voice calls & screen sharing disabled by default), **CPU WebView2 rendering by default** (with a CPU / GPU choice in the installer to avoid GPU / DLSS Frame Gen conflicts), **adaptive frame capture & push events**, **in-game notifications while the phone is put away**, optional **other-mods hotkey pause**, custom pink-violet **Leonida Croc** phone icon, Onyx mobile UI chrome, QR-code zoom-out (`0.75` / `0.65` with auto-reset after login), turnkey Inno Setup 6 / portable installers, and explicit attribution/licensing notices (see [NOTICE.md](NOTICE.md)).
 
 ![Login, menu and controls](pictures/screens.png)
 
 ## Features
 
 - Opens Discord and nothing else, links to other websites are refused
+- **Lite performance mode (default):** voice calls and screen sharing are disabled to maximize FPS
+- **CPU renderer by default (CPU / GPU choice in the installer):** avoids GPU / WDDM / DLSS Frame Generation conflicts (`plugins\phone_discord.ini`)
+- **In-game notifications while the phone is put away:** native GTA VI HUD alerts when a Discord DM or mention arrives (toggleable in the menu or `.ini`)
+- **QR-code login zoom-out** (`Ctrl -` incl. AZERTY `6`, or `LB` on controller, or via Menu > Lite & Display > Zoom) with automatic reset to `100%` after login
 - Type with your keyboard, or with the on-screen keyboard on a controller
-- Join calls and **share your gameplay with sound**
-- Use the gameplay or the phone's Camera app as your webcam
-- **Leave & keep Discord:** put the phone away and stay in the call
-- **Take photos and videos in the app** and send them: zoom, filters, upright or sideways, walk and run while filming
 - Upload photos from the phone's camera roll
-- Use it with the mouse
-- Works next to [Real Web Browser](https://github.com/CodeChrisB/BrowserMod), with its own login
+- Works alongside [Real Web Browser](https://github.com/CodeChrisB/BrowserMod) and ForzaVICE, with its own login
 
 ## Controls
 
@@ -24,13 +24,12 @@
 | Click | Left click / Enter | A |
 | Select text | Hold left click and move | Hold A and move |
 | Scroll | Mouse wheel / Page Up, Page Down | Right stick |
-| Zoom (zoom out on login for QR code) | Ctrl and + / - | RB / LB |
+| Zoom (zoom out on login for QR code) | Ctrl and + / - / 0 (AZERTY `6` supported) | RB / LB |
 | Back | Right click / Backspace | Tap B |
-| Menu | Home | Tap Y |
+| Menu (Notifications, Zoom, Lite status) | Home | Tap Y |
 | On-screen keyboard | - | X |
 | Reload | F5 | In the menu |
 | Close | End | Hold B |
-| **Leave, stay in the call** | Hold Y | Hold Y |
 
 Camera (file upload > "Take photo"):
 
@@ -53,8 +52,18 @@ Camera (file upload > "Take photo"):
 
 ## Install
 
-- **Turnkey Windows installer (recommended):** build or run `dist\DiscordLeonida-Setup-v0.9.2.exe` (`python outils/empaqueter.py`). Auto-detects Tequila (Classic & Native), VODKA, Darner, LMB and Beddie, checks your installed VISE version (`>= 1.2.2`) and Edge WebView2 Runtime, and only pre-checks missing or outdated dependencies.
-- **Portable / manual install:** close the game, then run `Installer.cmd` (or copy `plugins\phone_discord.asi`, `scripts\phone_discord.luau` and `scripts\phone_discord\` into your runner's VISE folder). Start the game, open **Discord** on the phone and log in once (press `Ctrl -` or `LB` on the login screen to show Discord's QR code).
+- **Turnkey Windows installer (recommended):** build or run `dist\DiscordLeonida-Setup-v0.9.3.exe` (`python outils/empaqueter.py`). Auto-detects Tequila (Classic & Native), VODKA, Darner, LMB and Beddie, checks your installed VISE version (`>= 1.2.2`) and Edge WebView2 Runtime, only pre-checks missing or outdated dependencies, and lets you choose **CPU (recommended)** or **GPU** rendering.
+- **Portable / manual install:** close the game, then run `Installer.cmd` (or `powershell -File installer.ps1 -Renderer cpu|gpu`). Start the game, open **Discord** on the phone and log in once (press `Ctrl -` or `LB` on the login screen to show Discord's QR code).
+
+## Configuration (`plugins\phone_discord.ini`)
+
+```ini
+[discordleonida]
+renderer = cpu           ; cpu (recommended: zero GPU / DLSS FG conflict) or gpu
+mode = lite              ; lite (chat + notifications, calls/screen share off) or full
+notifications = true     ; in-game HUD alerts while the phone is put away
+block_other_mods = false ; pause other mods' keyboard shortcuts while Discord is open (toggleable in-app)
+```
 
 ## Good to know
 

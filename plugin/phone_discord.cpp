@@ -20,11 +20,13 @@
 #include <memory>
 #include <tuple>
 #include "WebView2.h"
+#include "WebView2EnvironmentOptions.h"
 #include "camera.h"
 #include "record.h"
 #include <wincrypt.h>
 #include "key_repeat.h"
 #include "mouse.h"
+#include "mod_guard.h"
 #include "phone_tile.h"
 #include "roll_dir.h"
 
@@ -47,7 +49,7 @@ static const double ZOOM = 1.75;  // 690 px / 1.75 = ~394 CSS px wide: sites ser
 static const wchar_t* HOME = L"https://discord.com/app";
 
 struct Tab { ICoreWebView2Controller* c = nullptr; ICoreWebView2* v = nullptr; double zoom = 1.0; bool loading = false, asleep = true;  // asleep: Discord loads when the app is opened for the first time
-             bool mic = false, webcam = false, muted = false;  // real devices allowed since this page loaded
+             bool mic = false, webcam = false, muted = false, was_login = false;  // real devices allowed since this page loaded
              int dialogs = 0; bool quiet = false;   // alert() and the like since this page loaded; quiet = the user wants no more
              ULONGLONG crashed = 0; };
 struct Entry { std::wstring u, t; };
@@ -66,10 +68,18 @@ static ICoreWebView2* g_focus;  // where typing goes (change it with set_focus)
 static KeyRepeat g_rep;  // not for Y: holding it leaves the phone
 static std::wstring g_root, g_data;  // runner dir / phone_discord_data dir, both end with '\'
 static Mouse g_mouse;
+static ModGuard g_modguard;
 static bool g_on;  // phone app open
+static bool g_cpu_renderer = true;  // default CPU (--disable-gpu --disable-gpu-compositing) to avoid GPU/DLSS FG stalls
+static bool g_lite = true;          // default Lite: voice calls & screen sharing disabled for maximum FPS
+static bool g_notif_on = true;      // in-game HUD notifications while the phone is put away
+static bool g_block_mods = false;   // pause other mods' keyboard shortcuts while Discord is open (OFF by default)
+static ULONGLONG g_last_act = 0, g_next_cap = 0, g_last_notif = 0;
+static int g_last_unread = 0;
 static long long g_want = -1, g_last_seq = -1;
 static std::string g_sid;
 static bool g_again; static ULONGLONG g_died;  // the whole WebView2 engine crashed: start it again (see ui_thread)
+static void mark_active() { g_last_act = GetTickCount64(); g_next_cap = 0; }
 
 static void logs(const char* s) {
     if (g_host && g_host->size >= offsetof(vise_host_api_v1, skip) && g_host->log) { vise_sv m{s, strlen(s)}; g_host->log(g_host->ctx, 2, &m); }
@@ -84,6 +94,33 @@ template <class I, class... A> struct Cb : I {
     ULONG STDMETHODCALLTYPE Release() override { ULONG r = --rc; if (!r) delete this; return r; }
     HRESULT STDMETHODCALLTYPE Invoke(A... a) override { return f(a...); }
 };
+
+static void load_ini() {
+    g_cpu_renderer = true; g_lite = true; g_notif_on = true; g_block_mods = false;
+    std::wstring path = g_root + L"plugins\\phone_discord.ini";
+    if (GetFileAttributesW(path.c_str()) == INVALID_FILE_ATTRIBUTES) path = g_root + L"phone_discord.ini";
+    HANDLE f = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (f == INVALID_HANDLE_VALUE) return;
+    std::string raw(min(GetFileSize(f, nullptr), 65536u), '\0'); DWORD got = 0;
+    ReadFile(f, raw.data(), (DWORD)raw.size(), &got, nullptr); CloseHandle(f); raw.resize(got);
+    auto trim = [](std::string s) {
+        size_t a = s.find_first_not_of(" \t\r\n"); if (a == s.npos) return std::string();
+        return s.substr(a, s.find_last_not_of(" \t\r\n") - a + 1);
+    };
+    auto lower = [](std::string s) { for (char& c : s) if (c >= 'A' && c <= 'Z') c += 32; return s; };
+    size_t i = 0;
+    while (i < raw.size()) {
+        size_t e = raw.find('\n', i); if (e == raw.npos) e = raw.size();
+        std::string line = trim(raw.substr(i, e - i)); i = e + 1;
+        if (line.empty() || line[0] == ';' || line[0] == '#' || line[0] == '[') continue;
+        size_t eq = line.find('='); if (eq == line.npos) continue;
+        std::string k = lower(trim(line.substr(0, eq))), v = lower(trim(line.substr(eq + 1)));
+        if (k == "renderer") g_cpu_renderer = (v != "gpu");
+        else if (k == "mode") g_lite = (v != "full");
+        else if (k == "notifications" || k == "notif") g_notif_on = !(v == "0" || v == "false" || v == "off" || v == "no");
+        else if (k == "block_other_mods" || k == "block_mods") g_block_mods = (v == "1" || v == "true" || v == "on" || v == "yes");
+    }
+}
 
 static const wchar_t* GO_JS = LR"JS(const P=x=>chrome.webview.postMessage(x);)JS";
 
@@ -105,7 +142,8 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.1;stroke
 <script>%GO%
 let last={title:'',load:0,live:''},timer=0;
 b.onclick=()=>P('back');t.onclick=()=>P('menu');
-function upd(d){last=d;if(!timer)u.textContent=d.title||'Discord';l.style.width=d.load?'65%':'0';r.textContent=d.live;r.style.display=d.live?'inline-flex':'none'}
+function cleanTitle(s){if(!s)return'Discord';return s.replace(/^(\(\d+\)\s*|\u2022\s*)?Discord\s*\|\s*/,'$1')||'Discord'}
+function upd(d){last=d;if(!timer)u.textContent=cleanTitle(d.title);l.style.width=d.load?'65%':'0';r.textContent=d.live;r.style.display=d.live?'inline-flex':'none'}
 function note(x){clearTimeout(timer);u.textContent=x;timer=setTimeout(()=>{timer=0;upd(last);P('redraw')},3000)}
 // Permission question; answers in the first 0.7 s are ignored (a click meant for something else).
 let pid=0,since=0;
@@ -221,12 +259,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:23px
 kbd.o{width:23px;border-radius:50%;padding:0;font-weight:700}
 body::-webkit-scrollbar{width:3px}body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:2px}
 </style>
-<section id=hub><h2>Discord</h2><div id=mo class=grp></div><p class=help>Tip: zoom out (Ctrl - or LB) on the login screen to reveal Discord's QR code.</p></section>
-<section id=media hidden><h2>Camera</h2><div id=ca class=grp></div>
-<p class=help>While the phone's Camera app is open, Discord receives its feed instead.</p>
-<h2>Screen sharing</h2><div id=sh class=grp></div><h2>Videos you take</h2><div id=vd class=grp></div>
-<h2>Audio input</h2><div id=au class=grp></div>
-<p class=help>Applied the next time Discord activates your camera or microphone.</p></section>
+<section id=hub><h2>Discord</h2><div id=mo class=grp></div><p class=help id=hubtip>Tip: zoom out (Ctrl - or LB) on the login screen to reveal Discord's QR code.</p></section>
+<section id=media hidden></section>
 <section id=perms hidden><h2>Permissions</h2><div id=pe class=grp></div></section>
 <section id=keys hidden><h2>Controls</h2><div id=ct></div></section>
 )HTML" LR"HTML(<script>%GO%
@@ -240,7 +274,11 @@ function item(txt,sub,d,tone,hasSub,fn){
  const tx=el('span','tx');tx.append(el('b','',txt));if(sub)tx.append(el('small','',sub));
  c.append(ic,tx);if(hasSub)c.insertAdjacentHTML('beforeend',CHV);return c;
 }
-[['media','Camera & Audio','Webcam, screen share, mic','M3 7h12v10H3zM15 11l6-3v8l-6-3','bl'],
+const modeLabel=(D.lite?'Lite':'Full')+' \u2022 '+(D.cpu?'CPU':'GPU');
+const firstItem=D.lite
+ ?['media','Lite & Display',modeLabel+' \u2022 Notifications \u2022 Zoom','M12 3v3M12 18v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M3 12h3M18 12h3M4.9 19.1L7 17M17 7l2.1-2.1','bl']
+ :['media','Camera & Audio','Webcam, screen share, mic','M3 7h12v10H3zM15 11l6-3v8l-6-3','bl'];
+[firstItem,
  ['perms','Permissions','Site access & devices','M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3','gn'],
  ['keys','Controls','Gamepad & keyboard hints','M7 7h10a5 5 0 0 1 0 10H7A5 5 0 0 1 7 7zM8 10v4M6 12h4M16 12h.01','sl']].forEach(([id,txt,sub,d,tone])=>{
  mo.append(item(txt,sub,d,tone,true,()=>page(id)))});
@@ -250,15 +288,26 @@ function item(txt,sub,d,tone,hasSub,fn){
 const X=fn=>{const e=el('div','x','',fn);e.innerHTML='<svg viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>';return e};
 function el(tag,cls,txt,fn){const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;if(fn)e.onclick=fn;return e}
 function pick(box,list,cur,cmd){list.forEach(([v,txt])=>{const e=el('div','row'+(v==cur?' on':''),'',()=>{for(const x of box.children)x.className='row';e.className='row on';P(cmd+'\t'+v)});e.append(el('span','',txt),el('i','rad'));box.append(e)})}
-pick(ca,[['phone','Gameplay (whole screen)'],['off','Off (real webcams only)']],D.cam,'cam');
-pick(sh,[['game','Gameplay with sound'],['phone','Phone screen, no sound']],D.scr,'scr');pick(vd,[['high','Best quality (~0.4 MB/s)'],['small','Compact files (~0.2 MB/s)']],D.vid,'vid');
-pick(au,[['site','Discord decides'],...D.mics.map(m=>['mic:'+m[0],m[0]]),['game','Game audio'],['mix','Microphone + game audio']],D.aud,'aud');
+const med=document.getElementById('media');
+if(D.lite){
+ med.innerHTML='<h2>Notifications (phone away)</h2><div id=nf class=grp></div><h2>Other mods shortcuts</h2><div id=bm class=grp></div><p class=help>Pause keyboard hotkeys of other mods (ForzaVICE, ShutterSix, etc.) while Discord is open.</p><h2>Zoom</h2><div id=zm class=grp></div><h2>Renderer</h2><div id=rd class=grp></div><p class=help>Lite mode disables voice calls and screen sharing for maximum FPS. Switch CPU / GPU in plugins\\phone_discord.ini or the installer.</p>';
+ pick(nf,[['1','Enabled (in-game HUD alerts)'],['0','Disabled']],D.notif?'1':'0','notif');
+ pick(bm,[['0','Disabled (Default)'],['1','Block while Discord is open']],D.blockmods?'1':'0','blockmods');
+ pick(zm,[['0.65','65% (QR code \u2014 wide)'],['0.75','75% (QR code)'],['1.00','100% (Default)'],['1.25','125% (Large text)'],['1.50','150% (Extra large)']],D.zoom,'zoomto');
+ const r=el('div','row');r.append(el('span','',D.cpu?'CPU (Recommended)':'GPU (Hardware)'),el('b','tag',D.cpu?'CPU':'GPU'));rd.append(r);
+}else{
+ med.innerHTML='<h2>Other mods shortcuts</h2><div id=bm class=grp></div><h2>Camera</h2><div id=ca class=grp></div><p class=help>While the phone\'s Camera app is open, Discord receives its feed instead.</p><h2>Screen sharing</h2><div id=sh class=grp></div><h2>Videos you take</h2><div id=vd class=grp></div><h2>Audio input</h2><div id=au class=grp></div><p class=help>Applied the next time Discord activates your camera or microphone.</p>';
+ pick(bm,[['0','Disabled (Default)'],['1','Block while Discord is open']],D.blockmods?'1':'0','blockmods');
+ pick(ca,[['phone','Gameplay (whole screen)'],['off','Off (real webcams only)']],D.cam,'cam');
+ pick(sh,[['game','Gameplay with sound'],['phone','Phone screen, no sound']],D.scr,'scr');pick(vd,[['high','Best quality (~0.4 MB/s)'],['small','Compact files (~0.2 MB/s)']],D.vid,'vid');
+ pick(au,[['site','Discord decides'],...D.mics.map(m=>['mic:'+m[0],m[0]]),['game','Game audio'],['mix','Microphone + game audio']],D.aud,'aud');
+}
 if(!D.perms.length)pe.append(el('div','empty','Discord has not requested any permissions yet.'));
 D.perms.forEach(x=>{const e=el('div','row');const [k,o]=x[1].split(' '),w=el('div'),ok=x[0]=='allow';w.append(el('span','',o.replace('https://','')),el('small','',({phonecam:'Gameplay camera',gameaudio:'Game audio',microphone:'Real microphone',webcam:'Real webcam'})[k]));
  e.append(w,el('span','tag'+(ok?'':' no'),ok?'Allowed':'Blocked'),X(()=>{e.remove();if(!pe.children.length)pe.append(el('div','empty','Discord has not requested any permissions yet.'));P('forget\t'+x[1])}));pe.append(e)});
 // (x) = round button, [x] = key
-const KEYS=[['Cursor','Stick (L)','Mouse [&larr;][&uarr;][&darr;][&rarr;]'],['Click','(A)','Left click [Enter]'],['Select text','Hold (A) + (L)','Hold left + move'],['Scroll','Stick (R)','Wheel [PgUp][PgDn]'],['Zoom (QR: out)','[LB][RB]','[Ctrl][+][-]'],
-['Back','(B)','Right click [Bksp]'],['Menu','(Y)','[Home]'],['Reload','','[F5]'],['Screen keyboard','(X)',''],['Leave text field','','[&uarr;][&darr;]'],['Close Discord','Hold (B)','[End]'],['Keep in call','Hold (Y)','Hold [Y]']]
+const KEYS=[['Cursor','Stick (L)','Mouse [&larr;][&uarr;][&darr;][&rarr;]'],['Click','(A)','Left click [Enter]'],['Select text','Hold (A) + (L)','Hold left + move'],['Scroll','Stick (R)','Wheel [PgUp][PgDn]'],['Zoom (QR: out)','[LB][RB]','[Ctrl][+][-][0]'],
+['Back','(B)','Right click [Bksp]'],['Menu','(Y)','[Home]'],['Reload','','[F5]'],['Screen keyboard','(X)',''],['Leave text field','','[&uarr;][&darr;]'],['Close Discord','Hold (B)','[End]'],...(D.lite?[]:[['Keep in call','Hold (Y)','Hold [Y]']])]
 ;
 // Only the controls of the device in use (pad = 1 controller, 0 keyboard); the plugin calls this again when it changes.
 function scheme(pad){ct.replaceChildren();for(const k of KEYS){const x=k[pad?1:2];if(!x)continue;const e=el('span');e.innerHTML=x.replace(/\[(.+?)\]/g,'<kbd>$1</kbd>').replace(/\((.+?)\)/g,'<kbd class=o>$1</kbd>');ct.append(el('div','',k[0]),e)}}
@@ -280,7 +329,13 @@ kb(){let e=document.activeElement;while(e&&e.shadowRoot&&e.shadowRoot.activeElem
 if(!e||e.disabled||e.readOnly||!(e.isContentEditable||e.tagName=='TEXTAREA'||e.tagName=='INPUT'&&!/^(checkbox|radio|button|submit|reset|range|color|file|image|hidden)$/.test(e.type)))return -1;
 return Math.max(0,Math.round(e.getBoundingClientRect().bottom))},
 copy(cut){const s=this.sel();if(cut&&s)document.execCommand('delete');return s},
-all(){const a=document.activeElement;if(this.ed(a)&&a.select)a.select();else document.execCommand('selectAll')}};)JS";
+all(){const a=document.activeElement;if(this.ed(a)&&a.select)a.select();else document.execCommand('selectAll')}};
+if(location.hostname.endsWith('discord.com')){try{
+const N=function(t,o){try{chrome.webview.postMessage('gta\tnotif\t'+String(t||'Discord').replace(/[\t\r\n]+/g,' ').slice(0,80)+'\t'+String((o&&o.body)||'').replace(/[\t\r\n]+/g,' ').slice(0,160))}catch{}};
+N.permission='granted';N.requestPermission=()=>Promise.resolve('granted');
+N.prototype={close(){},addEventListener(){},removeEventListener(){}};
+Object.defineProperty(window,'Notification',{value:N,configurable:true,writable:true});
+}catch{}})JS";
 
 // The list of a <select> is a window of its own that no picture shows, so the page gets a list like Android's.
 // In a shadow root (styles of the site stay out), top layer, inside an open modal <dialog> (all else is inert there).
@@ -628,6 +683,32 @@ static bool pad_moved() {
     return false;
 }
 
+static void send_cfg() {
+    char j[96];
+    sprintf_s(j, "{\"lite\":%s,\"cpu\":%s,\"notif\":%s}", g_lite ? "true" : "false", g_cpu_renderer ? "true" : "false", g_notif_on ? "true" : "false");
+    emit("phone_discord_cfg", j);
+}
+
+static void emit_notif(const std::wstring& who, const std::wstring& body) {
+    if (g_on || !g_notif_on) return;
+    ULONGLONG now = GetTickCount64();
+    if (now - g_last_notif < 3500) return;
+    g_last_notif = now;
+    std::wstring t = who.empty() ? L"Discord" : who.substr(0, 80);
+    std::wstring b = body.substr(0, 160);
+    std::string j = "{\"title\":" + w_to_utf8(json_q(t)) + ",\"body\":" + w_to_utf8(json_q(b)) + "}";
+    emit("phone_discord_notif", j.c_str());
+}
+
+static int parse_unread(const std::wstring& s) {
+    if (s.size() >= 3 && s[0] == L'(') {
+        int n = 0; size_t i = 1;
+        while (i < s.size() && s[i] >= L'0' && s[i] <= L'9' && n < 9999) { n = n * 10 + (s[i] - L'0'); i++; }
+        if (i > 1 && i < s.size() && s[i] == L')') return n;
+    }
+    return 0;
+}
+
 static void menu_render() {
     if (!g_menu) return;
     g_sub = false;
@@ -637,8 +718,11 @@ static void menu_render() {
         return r + L"]";
     };
     std::vector<Entry> mics;
-    for (auto& m : mic_names()) mics.push_back({L"", m});
-    std::wstring data = L"{pad:" + std::to_wstring(g_pad) + L",cam:" + js_str(setting(L"cam", L"phone")) + L",vid:" + js_str(setting(L"vid", L"high")) + L",scr:" + js_str(setting(L"scr", L"game")) + L",aud:" + js_str(setting(L"aud", L"site")) +
+    if (!g_lite) for (auto& m : mic_names()) mics.push_back({L"", m});
+    Tab* t = active_tab();
+    wchar_t zb[16]; swprintf(zb, 16, L"%.2f", t ? t->zoom : 1.0);
+    std::wstring data = L"{pad:" + std::to_wstring(g_pad) + L",lite:" + (g_lite ? L"1" : L"0") + L",cpu:" + (g_cpu_renderer ? L"1" : L"0") + L",notif:" + (g_notif_on ? L"1" : L"0") + L",blockmods:" + (g_block_mods ? L"1" : L"0") + L",zoom:" + js_str(zb) +
+                        L",cam:" + js_str(setting(L"cam", L"phone")) + L",vid:" + js_str(setting(L"vid", L"high")) + L",scr:" + js_str(setting(L"scr", L"game")) + L",aud:" + js_str(setting(L"aud", L"site")) +
                         L",mics:" + pairs(mics, 12) + L",perms:" + pairs(g_perm, 60) + L"}";
     std::wstring html = repl(repl(MENU_HTML, L"%GO%", GO_JS), L"%DATA%", data);
     g_menu->NavigateToString(html.c_str());
@@ -753,6 +837,7 @@ static void set_menu(bool open) {
     set_focus(shown());
     show_views();
     bar_update();
+    mark_active();
 }
 
 static void setup_view(ICoreWebView2Controller* c, ICoreWebView2* v, RECT r, double zoom, bool site) {
@@ -770,7 +855,7 @@ static void setup_view(ICoreWebView2Controller* c, ICoreWebView2* v, RECT r, dou
         s->Release();
     }
     v->AddScriptToExecuteOnDocumentCreated(HELPERS, nullptr);
-    if (site) { v->AddScriptToExecuteOnDocumentCreated(PICK_JS, nullptr); v->AddScriptToExecuteOnDocumentCreated(CAM_JS, nullptr); }
+    if (site) { v->AddScriptToExecuteOnDocumentCreated(PICK_JS, nullptr); if (!g_lite) v->AddScriptToExecuteOnDocumentCreated(CAM_JS, nullptr); }
     // The host window never gets real focus (the game keeps it), so tell Chromium the page is focused:
     // otherwise no text cursor is drawn in input fields and selections are grey.
     v->CallDevToolsProtocolMethod(L"Emulation.setFocusEmulationEnabled", L"{\"enabled\":true}",
@@ -837,6 +922,7 @@ static bool cam_on() { return setting(L"cam", L"phone") != L"off"; }
 
 // Starts and stops the capture threads: they only run while a website uses them.
 static void sources() {
+    if (g_lite) return;
     bool web = any_live(&Live::cam) && cam_on(), cam = web || (any_live(&Live::screen) && g_cellcam);
     int part = g_cellcam ? CAM_SQUARE : CAM_ALL;  // with the Camera app open only that
     if (g_camera.w.running() && (!cam || g_camera.part != part)) g_camera.stop();
@@ -968,6 +1054,10 @@ static std::wstring eye_save(const std::wstring& b64) {  // JPEG from the camera
 }
 
 static void media_tick() {  // every timer tick (10 ms)
+    if (g_lite) {
+        if (!g_drop.empty() && (DeleteFileW(g_drop.c_str()) || GetLastError() == ERROR_FILE_NOT_FOUND)) g_drop.clear();
+        return;
+    }
     ULONGLONG t = GetTickCount64();
     if (t - g_last_pic > 500 && any_live(&Live::cam)) {  // no picture: switched off, game minimized
         g_last_pic = t;
@@ -1084,9 +1174,19 @@ static bool start_live(Tab* t, ICoreWebView2Frame2* f, const std::wstring& origi
     return true;
 }
 
-// The only things a website can say: "what is set up?", "I want the camera / game audio", "I'm done".
+static bool is_discord(const std::wstring& u);
+// The only things a website can say: "what is set up?", "I want the camera / game audio", "I'm done", or a notification.
 static void on_page_msg(Tab* t, ICoreWebView2Frame2* f, const std::wstring& uri, const std::wstring& m) {
     if (m.rfind(L"gta\t", 0) != 0) return;
+    if (m.rfind(L"gta\tnotif\t", 0) == 0) {
+        if (!is_discord(uri)) return;
+        size_t sep = m.find(L'\t', 10);
+        std::wstring who = sep == m.npos ? m.substr(10) : m.substr(10, sep - 10);
+        std::wstring body = sep == m.npos ? L"" : m.substr(sep + 1);
+        emit_notif(who, body);
+        return;
+    }
+    if (g_lite) return;
     size_t e = m.find(L'\t', 4);
     if (e == std::wstring::npos) return;
     std::wstring verb = m.substr(4, e - 4), id = std::to_wstring(_wtoi(m.c_str() + e + 1)), origin = origin_of(uri);
@@ -1170,6 +1270,7 @@ static void media_events(Tab* t) {
             winrt::com_ptr<ICoreWebView2PermissionRequestedEventArgs3> a3;  // our list decides every time
             if (SUCCEEDED(a->QueryInterface(IID_PPV_ARGS(a3.put())))) a3->put_SavesInProfile(FALSE);
             if (k != COREWEBVIEW2_PERMISSION_KIND_MICROPHONE && k != COREWEBVIEW2_PERMISSION_KIND_CAMERA) return S_OK;
+            if (g_lite) return S_OK;  // Lite mode: voice calls & webcam disabled for performance
             if (FAILED(a->GetDeferral(&d)) || !d) return S_OK;
             a->AddRef(); a->get_Uri(&u);
             bool mic = k == COREWEBVIEW2_PERMISSION_KIND_MICROPHONE;
@@ -1256,6 +1357,26 @@ static void on_ui_msg(const std::wstring& m) {  // from the bar and the menu pag
     } else if ((cmd == L"start" || cmd == L"reload") && t) {
         if (cmd == L"start") t->v->Navigate(HOME); else t->v->Reload();
         set_menu(false);
+    } else if (cmd == L"notif") {
+        g_notif_on = (arg != L"0");
+        int i = find_entry(g_media, L"notif");
+        std::wstring val = g_notif_on ? L"1" : L"0";
+        if (i < 0) g_media.push_back({L"notif", val}); else g_media[i].t = val;
+        save_list(L"media.tsv", g_media);
+        send_cfg();
+    } else if (cmd == L"blockmods") {
+        g_block_mods = (arg == L"1");
+        int i = find_entry(g_media, L"blockmods");
+        std::wstring val = g_block_mods ? L"1" : L"0";
+        if (i < 0) g_media.push_back({L"blockmods", val}); else g_media[i].t = val;
+        save_list(L"media.tsv", g_media);
+        if (!g_block_mods) g_modguard.set(false);
+        logs(g_block_mods ? "phone_discord: block other mods enabled" : "phone_discord: block other mods disabled");
+    } else if (cmd == L"zoomto" && t) {
+        double z = std::clamp(_wtof(arg.c_str()), 0.65, 3.5);
+        t->zoom = z; t->c->put_ZoomFactor(z);
+        mark_active();
+        set_menu(false);
     } else if (cmd == L"cam" || cmd == L"aud" || cmd == L"scr" || cmd == L"vid") {
         int i = find_entry(g_media, cmd);
         if (i < 0) g_media.push_back({cmd, arg}); else g_media[i].t = arg;
@@ -1298,6 +1419,7 @@ static int tab_index(ICoreWebView2* v) {
 }
 
 static bool in_call(Tab* t) {
+    if (g_lite) return false;
     bool call = t->mic || t->webcam;
     for (auto& l : g_live) call |= l.t == t;
     return call;
@@ -1311,18 +1433,33 @@ static void create_tab() {  // the only one
             Tab* t = new Tab; t->c = c; c->AddRef(); c->get_CoreWebView2(&t->v);
             setup_view(c, t->v, RECT{0, BAR, W, H}, t->zoom, true);
             EventRegistrationToken tok;
-            auto refresh = [](ICoreWebView2* v) { if (tab_index(v) == g_active) bar_update(); };
+            auto refresh = [](ICoreWebView2* v) { if (tab_index(v) == g_active) { mark_active(); bar_update(); } };
+            auto check_login_zoom = [t](ICoreWebView2* v) {
+                std::wstring u = source(v);
+                if (u.find(L"/login") != u.npos) t->was_login = true;
+                else if (t->was_login && u.find(L"/channels/") != u.npos) {
+                    t->was_login = false;
+                    if (t->zoom < 1.0) { t->zoom = 1.0; t->c->put_ZoomFactor(1.0); mark_active(); }
+                }
+            };
             t->v->add_SourceChanged(new Cb<ICoreWebView2SourceChangedEventHandler, ICoreWebView2*, ICoreWebView2SourceChangedEventArgs*>(
-                [refresh](ICoreWebView2* v, ICoreWebView2SourceChangedEventArgs*) -> HRESULT { refresh(v); return S_OK; }), &tok);
+                [refresh, check_login_zoom](ICoreWebView2* v, ICoreWebView2SourceChangedEventArgs*) -> HRESULT { check_login_zoom(v); refresh(v); return S_OK; }), &tok);
             t->v->add_DocumentTitleChanged(new Cb<ICoreWebView2DocumentTitleChangedEventHandler, ICoreWebView2*, IUnknown*>(
-                [refresh](ICoreWebView2* v, IUnknown*) -> HRESULT { refresh(v); return S_OK; }), &tok);
+                [refresh](ICoreWebView2* v, IUnknown*) -> HRESULT {
+                    int u = parse_unread(title(v));
+                    if (!g_on && g_notif_on && u > g_last_unread && GetTickCount64() - g_last_notif > 2500)
+                        emit_notif(L"Discord", u == 1 ? L"Nouveau message" : std::to_wstring(u) + L" messages non lus");
+                    g_last_unread = u;
+                    refresh(v);
+                    return S_OK;
+                }), &tok);
             t->v->add_NavigationStarting(new Cb<ICoreWebView2NavigationStartingEventHandler, ICoreWebView2*, ICoreWebView2NavigationStartingEventArgs*>(
                 [t, refresh](ICoreWebView2* v, ICoreWebView2NavigationStartingEventArgs* a) -> HRESULT {
                     LPWSTR u = nullptr; a->get_Uri(&u);
                     if (!is_discord(take(u))) { a->put_Cancel(TRUE); refuse(); return S_OK; }
                     t->loading = true; if (v == g_focus) { end_typing(); kb_show(false, 0); } refresh(v); return S_OK; }), &tok);
             t->v->add_NavigationCompleted(new Cb<ICoreWebView2NavigationCompletedEventHandler, ICoreWebView2*, ICoreWebView2NavigationCompletedEventArgs*>(
-                [t, refresh](ICoreWebView2* v, ICoreWebView2NavigationCompletedEventArgs*) -> HRESULT { t->loading = false; refresh(v); return S_OK; }), &tok);
+                [t, refresh, check_login_zoom](ICoreWebView2* v, ICoreWebView2NavigationCompletedEventArgs*) -> HRESULT { t->loading = false; check_login_zoom(v); refresh(v); return S_OK; }), &tok);
             t->v->add_NewWindowRequested(new Cb<ICoreWebView2NewWindowRequestedEventHandler, ICoreWebView2*, ICoreWebView2NewWindowRequestedEventArgs*>(
                 [t](ICoreWebView2*, ICoreWebView2NewWindowRequestedEventArgs* a) -> HRESULT {  // there are no other windows; a call must go on
                     LPWSTR p = nullptr; a->put_Handled(TRUE); a->get_Uri(&p);
@@ -1413,13 +1550,15 @@ static bool write_pic(const wchar_t* kind, long long n, std::string_view bytes) 
     DWORD put = 0; WriteFile(f, bytes.data(), (DWORD)bytes.size(), &put, nullptr); CloseHandle(f);
     MoveFileExW(tmp.c_str(), pic_path(kind, n, L".jpg").c_str(), MOVEFILE_REPLACE_EXISTING);
     DeleteFileW(pic_path(kind, n - 8, L".jpg").c_str());
+    char j[80];
+    sprintf_s(j, "{\"k\":\"%ls\",\"n\":%lld,\"f\":%s}", kind, n, g_full ? "true" : "false");
+    emit("phone_discord_pic", j);
     return true;
 }
 
 // Page: frames written ahead (want..want+2) so Luau never waits a round trip; unchanged pictures are
 // skipped, so a still page costs the game nothing (and VISE logs nothing).
-// A capture never finishes if its page hangs or its tab closes, so it only counts as running for CAP_WAIT ms.
-// The start time (0 = none) also tells a late answer from the current capture.
+// Adaptive cadence: ~15 FPS (65 ms) while interacting or content changes, ~2.5 FPS (400 ms) at rest.
 static const ULONGLONG CAP_WAIT = 2000;
 static ULONGLONG g_cap_page;
 static bool cap_running(ULONGLONG& started, const char* what) {
@@ -1434,6 +1573,7 @@ static ICoreWebView2* g_last_view;
 static void capture_page() {
     ICoreWebView2* v = shown();
     if (!v || g_want < 0 || cap_running(g_cap_page, "phone_discord: page picture timed out")) return;
+    if (GetTickCount64() < g_next_cap) return;
     if (g_next < g_want || g_next > g_want + 8) { g_next = g_want; g_last_hash = 0; }  // Luau restarted / reopened
     if (g_next > g_want + 2) return;
     const ULONGLONG id = g_cap_page = GetTickCount64();
@@ -1442,11 +1582,14 @@ static void capture_page() {
         if (g_cap_page != id) return;
         if (!right_shape(b, PH)) { g_cap_page = 0; return; }
         size_t h = std::hash<std::string_view>{}(b);
-        if (h != g_last_hash || v != g_last_view) {
-            if (write_pic(L"frame", n, b) && n == g_next) { g_next++; g_last_hash = h; g_last_view = v; send_screen(false, b); }
+        bool diff = (h != g_last_hash || v != g_last_view);
+        if (diff) {
+            if (write_pic(L"frame", n, b) && n == g_next) { g_next++; g_last_hash = h; g_last_view = v; if (!g_lite) send_screen(false, b); }
         }
+        ULONGLONG done = GetTickCount64();
+        g_next_cap = done + ((diff || done - g_last_act < 1500) ? 65 : 400);
         g_cap_page = 0;
-    }, [id] { if (g_cap_page == id) g_cap_page = 0; });
+    }, [id] { if (g_cap_page == id) { g_next_cap = GetTickCount64() + 250; g_cap_page = 0; } });
 }
 
 static void capture_strip(Strip& p, ICoreWebView2* v) {
@@ -1524,6 +1667,15 @@ static void zoom_by(int d) {
     for (int k = 0; k < N; k++) if (dist(t->zoom, STEPS[k]) < dist(t->zoom, STEPS[i])) i = k;
     t->zoom = STEPS[std::clamp(i + d, 0, N - 1)];
     t->c->put_ZoomFactor(t->zoom);
+    mark_active();
+}
+
+static void zoom_reset() {
+    Tab* t = active_tab();
+    if (!t || g_menu_open) return;
+    t->zoom = 1.0;
+    t->c->put_ZoomFactor(1.0);
+    mark_active();
 }
 
 // Phone pixel -> view + CSS coordinates.
@@ -1539,6 +1691,7 @@ static void run(const std::string& cmd) {  // "<seq> <name> [a] [b]"
     char name[16] = {}; double a = 0, b = 0; long long seq = 0;
     if (sscanf_s(cmd.c_str(), "%lld %15s %lf %lf", &seq, name, (unsigned)sizeof name, &a, &b) < 2 || seq <= g_last_seq) return;
     g_last_seq = seq;
+    mark_active();
     std::string c = name;
     Tab* t = active_tab();
     if (g_kb_open && b >= H - KB && (c == "click" || c == "key")) {  // "key x y [1 = held]"
@@ -1601,7 +1754,7 @@ static bool read_ipc(const std::wstring& path, bool first) {  // false: caught w
     bool was_on = g_on;
     g_on = std::regex_search(t, std::regex(R"("active"\s*:\s*true)"));
     if (was_on && !g_on && g_dialog.t) set_menu(false);  // a call in that page must go on
-    if (g_on && !was_on) { g_last_hash = 0; g_barpic.done = g_kbpic.done = 0; set_arrows(0, true); kb_show(false, 0, true); }  // reopened: Luau dropped its pictures, send fresh ones
+    if (g_on && !was_on) { g_last_hash = 0; g_barpic.done = g_kbpic.done = 0; set_arrows(0, true); kb_show(false, 0, true); mark_active(); send_cfg(); if (Tab* t = active_tab()) g_last_unread = parse_unread(title(t->v)); }  // reopened: Luau dropped its pictures, send fresh ones
     if (g_on && !was_on) { wake(); send_look(); send_full(); send_eye(); if (g_picking && !g_eye) roll_render(); }  // photos taken meanwhile
     if (g_on != was_on) eye_update();
     bool cam = !first && std::regex_search(t, std::regex(R"("cam"\s*:\s*true)"));  // first: left over from last time
@@ -1610,7 +1763,7 @@ static bool read_ipc(const std::wstring& path, bool first) {  // false: caught w
     if (std::regex_search(t, m, std::regex(R"("bwant"\s*:\s*(\d+))"))) g_barpic.want = std::stoll(m[1]);
     if (std::regex_search(t, m, std::regex(R"("kwant"\s*:\s*(\d+))"))) g_kbpic.want = std::stoll(m[1]);
     if (std::regex_search(t, m, std::regex(R"("sid"\s*:\s*"([^"]*)\")"))) {
-        if (!first && m[1] != g_sid) { g_last_seq = -1; set_arrows(0, true); send_look(); send_full(); send_eye(); }  // script reloaded: its seq restarts at 1
+        if (!first && m[1] != g_sid) { g_last_seq = -1; set_arrows(0, true); send_look(); send_full(); send_eye(); send_cfg(); }  // script reloaded: its seq restarts at 1
         g_sid = m[1];
     }
     static const std::regex cmd(R"("(\d+ [a-z]+[^"]*)\")");
@@ -1712,10 +1865,11 @@ static void poll_typing() {
         if (!text && !key_name(vk)) continue;
         if (ctrl) {
             if (vk == 'C' || vk == 'X') copy_out(vk == 'X');
-            else if (vk == 'V') insert_text(g_focus, clip_get());
+            else if (vk == 'V') { mark_active(); insert_text(g_focus, clip_get()); }
             else if (vk == 'A') to_focus(L"__vb.all()");
             else if (vk == VK_OEM_PLUS || vk == VK_ADD) zoom_by(1);
-            else if (vk == VK_OEM_MINUS || vk == VK_SUBTRACT) zoom_by(-1);
+            else if (vk == VK_OEM_MINUS || vk == VK_SUBTRACT || vk == '6') zoom_by(-1);
+            else if (vk == '0' || vk == VK_NUMPAD0) zoom_reset();
             continue;
         }
         if (arrow && !(g_arrows & (vk == VK_UP ? 2 : vk == VK_DOWN ? 4 : 1))) {  // Luau moves the phone cursor
@@ -1730,6 +1884,7 @@ static void poll_typing() {
             s.assign(ch, n);
         }
         type_key(vk, s, false);
+        mark_active();
         rep_text = s;  // repeats the same character even if Shift or AltGr is let go first
         g_rep.press(vk, t);
     }
@@ -1793,23 +1948,40 @@ static void session() {  // from start to unload, or to a crash of WebView2
         WIN32_FIND_DATAW fd; HANDLE fh = FindFirstFileW((dir + pat).c_str(), &fd);
         if (fh != INVALID_HANDLE_VALUE) { do DeleteFileW((dir + fd.cFileName).c_str()); while (FindNextFileW(fh, &fd)); FindClose(fh); }
     }
+    load_ini();
     CreateDirectoryW(g_data.c_str(), nullptr);
     g_media.clear(); g_perm.clear();
     load_list(L"media.tsv", g_media);
     load_list(L"permissions.tsv", g_perm);
+    if (int ni = find_entry(g_media, L"notif"); ni >= 0) g_notif_on = (g_media[ni].t != L"0");
+    if (int bi = find_entry(g_media, L"blockmods"); bi >= 0) g_block_mods = (g_media[bi].t == L"1");
 
-    HRESULT hr = CreateCoreWebView2EnvironmentWithOptions(nullptr, g_data.c_str(), nullptr,
+    std::wstring extra;
+    if (DWORD n = GetEnvironmentVariableW(L"WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", nullptr, 0); n > 1) {
+        extra.resize(n - 1);
+        GetEnvironmentVariableW(L"WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", extra.data(), n);
+    }
+    std::wstring browser_args = g_cpu_renderer ? L"--disable-gpu --disable-gpu-compositing --disable-gpu-vsync" : L"";
+    if (!extra.empty()) browser_args = browser_args.empty() ? extra : (browser_args + L" " + extra);
+    Microsoft::WRL::ComPtr<CoreWebView2EnvironmentOptions> opts;
+    if (!browser_args.empty()) {
+        opts = Microsoft::WRL::Make<CoreWebView2EnvironmentOptions>();
+        opts->put_AdditionalBrowserArguments(browser_args.c_str());
+    }
+
+    HRESULT hr = CreateCoreWebView2EnvironmentWithOptions(nullptr, g_data.c_str(), opts.Get(),
         new Cb<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler, HRESULT, ICoreWebView2Environment*>(
             [](HRESULT hr, ICoreWebView2Environment* env) -> HRESULT {
                 if (FAILED(hr) || !env) { logs("phone_discord: WebView2 runtime missing or failed"); return S_OK; }
                 g_env = env; env->AddRef();
                 create_ui(BAR_HTML, RECT{0, 0, W, BAR}, &g_barc, &g_bar, [] {
                     g_barc->put_IsVisible(TRUE);
-                    for (auto& e : g_perm) if (e.t == L"allow" && e.u.rfind(L"microphone ", 0) == 0) mic_state(e.u.substr(11), true, [] {});
+                    if (!g_lite) for (auto& e : g_perm) if (e.t == L"allow" && e.u.rfind(L"microphone ", 0) == 0) mic_state(e.u.substr(11), true, [] {});
                     create_ui(nullptr, RECT{0, BAR, W, H}, &g_menuc, &g_menu, [] {
                         create_ui(KB_HTML, RECT{0, H + 50, W, H + 50 + KB}, &g_kbc, &g_kb, [] { g_kbc->put_IsVisible(TRUE); });
                         create_tab();
-                        logs("phone_discord: webview ready");
+                        send_cfg();
+                        logs(("phone_discord: webview ready (" + std::string(g_lite ? "lite" : "full") + ", renderer=" + (g_cpu_renderer ? "cpu" : "gpu") + ", notif=" + (g_notif_on ? "on" : "off") + ")").c_str());
                     });
                 });
                 return S_OK;
@@ -1834,6 +2006,7 @@ static void session() {  // from start to unload, or to a crash of WebView2
             DWORD pid = 0; GetWindowThreadProcessId(GetForegroundWindow(), &pid);
             const bool front = g_on && pid == GetCurrentProcessId();
             g_mouse.listen(front); g_mouse.hold(front, !g_aim);
+            g_modguard.set(front && g_block_mods, logs);
             if (const bool show = front && g_aim && g_look; show != g_filter.w.running()) {
                 if (!show) g_filter.stop(); else if (HWND w = game_window(g_win)) g_filter.start(w, logs);
             }
@@ -1852,7 +2025,7 @@ static void session() {  // from start to unload, or to a crash of WebView2
         TranslateMessage(&msg);
         DispatchMessageW(&msg);
     }
-    g_filter.stop(); g_mouse.listen(false); g_mouse.hold(false, false); g_eye = false; eye_update(); g_camera.stop(); g_sound.stop();
+    g_filter.stop(); g_modguard.set(false); g_mouse.listen(false); g_mouse.hold(false, false); g_eye = false; eye_update(); g_camera.stop(); g_sound.stop();
     for (Tab* t : g_tabs) { page_gone(t, nullptr, false); release(t->c, t->v); delete t; }
     g_tabs.clear();
     g_active = 0; g_menu_open = g_sub = g_picking = false; g_focus = g_last_view = g_pick.v = nullptr;
@@ -1899,7 +2072,7 @@ extern "C" __declspec(dllexport) vise_status vise_plugin_init(const vise_host_ap
     if (host->abi_major != 1) return 2;
     if (g_host) return 4;
     info->size = sizeof *info; info->abi_major = 1; info->abi_minor = 1;
-    info->name = {"phone_discord", 13}; info->version = {"0.9.2", 5}; info->author = {"codechrisb", 10};
+    info->name = {"phone_discord", 13}; info->version = {"0.9.3", 5}; info->author = {"codechrisb", 10};
     g_host = host;
     wchar_t p[MAX_PATH];
     HMODULE core = GetModuleHandleW(L"vise_core.dll");

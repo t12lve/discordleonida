@@ -1,5 +1,5 @@
 --!strict
--- Discord Phone App 0.9.2: Discord on the in-game phone. Needs plugins\phone_discord.asi of the same version. Made from the "browser" mod.
+-- Discord Phone App 0.9.3 (Lite): Discord on the in-game phone. Needs plugins\phone_discord.asi of the same version. Made from the "browser" mod.
 -- The plugin renders the bar (690x120) and the page or menu below it (690x1086) into scripts/phone_discord/bar_<n>.jpg and
 -- frame_<n>.jpg (on-screen keyboard: kb_<n>.jpg). This script shows the newest of each on the handset screen and sends input
 -- back through vise.storage key "ipc" (scripts/.data/phone_discord.json). Screen technique after Bundle Vice's vice_phone.luau (MIT).
@@ -106,9 +106,15 @@ for h in string.gmatch([[
 ]], "%x%x%x%x%x%x%x%x") do table.insert(ACTIONS, tonumber(h, 16)) end
 
 local tile: number? = nil
+local tile_icon: string? = nil
+local lite = true -- Lite mode (calls & screen share disabled); updated by plugin event "phone_discord_cfg"
+local last_notif_at = -10
 -- Pressed tile as the game says it (plugin event "phone_tile"). Only used while VISE wrongly thinks the phone is away and drops the press.
 local pressed: any = nil
 vise.events.on("phone_tile", function(p: any) if type(p) == "table" then pressed = p.id end end)
+vise.events.on("phone_discord_cfg", function(p: any)
+    if type(p) == "table" and type(p.lite) == "boolean" then lite = p.lite end
+end)
 local next_try = 0
 local open, block_until = false, 0
 local lost_at: number? = nil -- since when the phone prop is missing from the hand
@@ -116,12 +122,19 @@ local rt: any = { id = nil, entity = nil, original = nil, attached = false, draw
 local leaving: { any } = {}
 local game_count: number? = nil
 local white: string? = nil
--- Two picture streams from the plugin; each keeps its last few loaded pictures (newest last).
-local page = { kind = "frame", want = 1, pics = {} :: { any } }
-local bar = { kind = "bar", want = 1, pics = {} :: { any } }
+-- Picture streams from the plugin; each keeps its last few loaded pictures (newest last) and only loads when the plugin pushes a new frame.
+local page = { kind = "frame", want = 1, avail = 0, pics = {} :: { any } }
+local bar = { kind = "bar", want = 1, avail = 0, pics = {} :: { any } }
 local full = false -- a photo or video was just taken: no bar (plugin event "phone_discord_full")
 vise.events.on("phone_discord_full", function(p: any) full = type(p) == "table" and p.on == true end)
-local kb = { kind = "kb", want = 1, pics = {} :: { any } } -- on-screen keyboard, over the lower end of the page
+local kb = { kind = "kb", want = 1, avail = 0, pics = {} :: { any } } -- on-screen keyboard, over the lower end of the page
+local next_fallback = 0
+vise.events.on("phone_discord_pic", function(p: any)
+    if type(p) ~= "table" or type(p.n) ~= "number" then return end
+    if p.k == "frame" and p.n > page.avail then page.avail = p.n
+    elseif p.k == "bar" and p.n > bar.avail then bar.avail = p.n
+    elseif p.k == "kb" and p.n > kb.avail then kb.avail = p.n end
+end)
 local KB_H = 420
 -- Plugin event; pan = px the page moves up so the text field stays visible, rows = widths of the keys. While it is open there is no
 -- cursor: the chosen key is marked, and cx, cy are its middle.
@@ -345,6 +358,27 @@ local function render(): boolean
 end
 
 ------------------------------------------------------------ webcam for websites
+
+vise.events.on("phone_discord_notif", function(p: any)
+    if open or type(p) ~= "table" then return end
+    local t = vise.time.clock()
+    if t - last_notif_at < 4 then return end
+    last_notif_at = t
+    local title = if type(p.title) == "string" and #p.title > 0 then p.title else "Discord"
+    local body = if type(p.body) == "string" and #p.body > 0 then p.body else "Nouveau message"
+    local shown = false
+    if type(gameui.notice) == "function" then
+        local ok, id = pcall(gameui.notice, "card", title, body, tile_icon, 5)
+        if ok and type(id) == "number" then shown = true
+        else
+            local ok2, id2 = pcall(gameui.notice, "toast", title, body, nil, 5)
+            if ok2 and type(id2) == "number" then shown = true end
+        end
+    end
+    if not shown and type(phone.reminder_add) == "function" then
+        pcall(phone.reminder_add, title, body)
+    end
+end)
 
 vise.events.on("phone_discord_live", function(p: any)
     if type(p) ~= "table" then return end
@@ -827,8 +861,8 @@ end
 
 local function tick(dt: number)
     local t = vise.time.clock()
-    if N.available() then webcam(t) end
-    if N.available() and (open or trip ~= nil or live.cam) then
+    if not lite and N.available() then webcam(t) end
+    if not lite and N.available() and (open or trip ~= nil or live.cam) then
         local on = phone_camera() ~= nil
         if on and trip == nil then trip = { t = 0, back = false } end
         if open and on then close("phone camera") end -- never block the game's buttons in the camera: nobody could leave it
@@ -842,7 +876,8 @@ local function tick(dt: number)
         if t >= next_try then
             next_try = t + 3
             local okp, icon = pcall(gameui.picture_load, "phone_discord/icon.png", "phone_discord_icon")
-            local ok, id = pcall(phone.app_add, "phone_discord", "Discord", if okp and type(icon) == "string" then icon else nil)
+            if okp and type(icon) == "string" then tile_icon = icon end
+            local ok, id = pcall(phone.app_add, "phone_discord", "Discord", tile_icon)
             if ok and type(id) == "number" then tile = id; log("tile on phone") end
         end
         return
@@ -870,7 +905,7 @@ local function tick(dt: number)
         for c in wants do native("PAD::SET_CONTROL_VALUE_NEXT_FRAME", "i32,u32,f32->b", 0, c, 1) end
         eye.cost = math.max(eye.cost, vise.time.clock() - clock)
     end
-    if fresh then free_screens(); live_sign(); if open and not eye.on then leave_hint() end end
+    if fresh then free_screens(); if not lite then live_sign(); if open and not eye.on then leave_hint() end end end
     if put_away ~= nil then phone_away(t) end
     local taps: any = phone.app_poll(tile)
     if pressed ~= nil then
@@ -899,7 +934,14 @@ local function tick(dt: number)
     if not eye_tick(math.min(dt, 0.1), fresh) then read_input(math.min(dt, 0.1)) end
     if open and fresh then
         make_white()
-        if t >= next_poll then next_poll = t + 0.01; poll(page); poll(bar); if board.open then poll(kb) end end
+        local fb = t >= next_fallback
+        if fb then next_fallback = t + 1.0 end
+        if t >= next_poll then
+            next_poll = t + 0.03
+            if page.avail >= page.want or fb then poll(page) end
+            if bar.avail >= bar.want or fb then poll(bar) end
+            if board.open and (kb.avail >= kb.want or fb) then poll(kb) end
+        end
         if not render() then close("phone no longer in hand") end
     end
     flush()
