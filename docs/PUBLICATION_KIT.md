@@ -135,8 +135,8 @@ At `100%` zoom, Discord renders its narrow mobile login view which hides the QR 
 | **vicemods.net** | https://vicemods.net/mods/discordleonida-lite-real-discord-on-gta-vis-3d-phone-cpu-renderer-qr-zoom-hud-notifs | Lien externe `/releases/latest` | ⏳ **En modération** |
 | **gta6modding.net** | https://gta6modding.net/forum/resources/discordleonida-lite-real-discord-on-gta-vis-3d-phone-cpu-renderer-qr-zoom-hud-notifs.2435/ | Lien externe `/releases/latest` (ID `2435`) | ⏳ **En modération** |
 | **libertycity.net** | https://libertycity.net/files/gta-6/252284-discordleonida-lite-real-discord-on-gta.html | ZIP (`0.68 MB`, File ID `252284`) | ⏳ **En modération** |
-| **gta6-mods.fr** | https://gta6-mods.fr/?post_type=mods&p=22530 | ZIP (`692,14 Ko`, Post ID `22530`) | ⏳ **En modération** |
-| **gta6mods.site** | *(panne HTTP 503)* | À publier dès retour du site | ⚠️ **En pause (HTTP 503)** |
-| **aVIary** | *(non soumis)* | Package `.asi` + `.luau` | ⏳ **En attente** |
+| **gta6-mods.fr** | https://gta6-mods.fr/?post_type=mods&p=22530 | ZIP (`692,14 Ko`, Post ID `22530`) + lien GitHub | ⏳ **En modération** |
+| **gta6mods.site** | *(panne HTTP 503)* | API en panne (`HTTP 503` sur `/api/profile`, `/api/settings/public`) | ⚠️ **En pause (HTTP 503)** |
+| **aVIary** | https://github.com/CrumbleCode/aVIary-registry/issues/590 | Issue `#590` (`CrumbleCode/aVIary-registry`) | ⏳ **Soumis** |
 
 > URLs consignées dans `D:\ShutterSix\docs\MOD_URLS_DISCORDLEONIDA.md` et `D:\ShutterSix\docs\MOD_URLS.md` pour le suivi stats Discord.
