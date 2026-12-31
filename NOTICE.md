@@ -12,9 +12,9 @@ At the time of forking (`2026-12-31`), the upstream repository does not include 
 
 ---
 
-## Fork Modifications (`t12lve/DiscordPhoneMod`) — MIT License
+## Fork Modifications (`t12lve/discordleonida`) — MIT License
 
-All original modifications authored in this fork (`t12lve/DiscordPhoneMod`) — including the Onyx mobile UI chrome redesign (`BAR_HTML`, `MENU_HTML`, `KB_HTML`, `ROLL_HTML`, `EYE_HTML`, `DIALOG_HTML`), QR-code login zoom steps (`0.75` / `0.65`), and fork documentation — are licensed under the **MIT License** so that upstream (`CodeChrisB`) or contributors may freely adopt or merge them:
+All original modifications authored in this fork (`t12lve/discordleonida`) — including the Onyx mobile UI chrome redesign (`BAR_HTML`, `MENU_HTML`, `KB_HTML`, `ROLL_HTML`, `EYE_HTML`, `DIALOG_HTML`), QR-code login zoom-out steps (`0.75` / `0.65`), Inno Setup 6 / portable installers (`installeur/`, `paquet/`, `outils/`), and fork documentation — are licensed under the **MIT License** so that upstream (`CodeChrisB`) or contributors may freely adopt or merge them:
 
 ```text
 MIT License

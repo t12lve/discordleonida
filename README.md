@@ -1,6 +1,6 @@
 **Discord as an app on your in-game phone in GTA 6.** Chat, join calls and share your gameplay while you walk or drive in Leonida.
 
-> **Official fork of [CodeChrisB/DiscordPhoneMod](https://github.com/CodeChrisB/DiscordPhoneMod)** — adds a cleaner Onyx mobile UI chrome calibrated for the 3D handset screen, QR-code login zoom-out (`0.75` / `0.65`), and explicit attribution/licensing notices (see [NOTICE.md](NOTICE.md)).
+> **Official fork of [CodeChrisB/DiscordPhoneMod](https://github.com/CodeChrisB/DiscordPhoneMod) (`DiscordLeonida`)** — original mod & architecture by **CodeChrisB**. This fork adds an Onyx mobile UI chrome calibrated for the 3D handset screen, QR-code login zoom-out (`0.75` / `0.65`), turnkey Inno Setup 6 / portable installers, and explicit attribution/licensing notices (see [NOTICE.md](NOTICE.md)).
 
 ![Login, menu and controls](pictures/screens.png)
 
@@ -68,4 +68,4 @@ Camera (file upload > "Take photo"):
 ## Credits & License
 
 - **Upstream project:** [CodeChrisB/DiscordPhoneMod](https://github.com/CodeChrisB/DiscordPhoneMod) © CodeChrisB (no upstream license file present at fork time — all upstream rights remain with CodeChrisB).
-- **Fork modifications (`t12lve/DiscordPhoneMod`):** UI chrome redesign, QR-code zoom-out step, and fork docs are offered under the **MIT License** — see [NOTICE.md](NOTICE.md) for full license text and third-party notices (WebView2 SDK, VISE, Bundle Vice).
+- **Fork modifications (`t12lve/discordleonida`):** UI chrome redesign, QR-code zoom-out step, installers, and fork docs are offered under the **MIT License** — see [NOTICE.md](NOTICE.md) for full license text and third-party notices (WebView2 SDK, VISE, Bundle Vice).

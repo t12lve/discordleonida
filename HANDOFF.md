@@ -2,7 +2,7 @@
 
 > **Date :** 2026-12-31  
 > **Projet local :** `D:\discordleonida`  
-> **Dépôt GitHub (fork officiel) :** `https://github.com/t12lve/DiscordPhoneMod`  
+> **Dépôt GitHub (fork officiel) :** `https://github.com/t12lve/discordleonida`  
 > **Upstream :** `https://github.com/CodeChrisB/DiscordPhoneMod` (`aeee67c`, v0.9.2)  
 > **Statut :** Compilé, testé end-to-end (32/32 `ui_test.mjs` + QR code live vérifié), installeurs Inno Setup 6 & portable construits ; **test en jeu sous Tequila v1.0.0 Native + cohabitation ForzaVICE restant à valider**.
 
@@ -18,7 +18,7 @@
   - Imports PE propres : zéro Winsock (`ws2_32`), zéro `winhttp`/`wininet`/`urlmon`, zéro `CreateProcess`/`ShellExecute`/`CryptUnprotectData`, zéro IP/webhook.
   - JS injecté (`HELPERS`, `PICK_JS`, `CAM_JS`) 100 % audité : ne touche ni `localStorage`, ni `document.cookie`, ni `fetch`/`WebSocket`.
   - Session WebView2 stockée uniquement en local dans `<dossier_lanceur>\phone_discord_data\` (**ne jamais partager ce dossier**).
-- Un **fork officiel GitHub** (`t12lve/DiscordPhoneMod`) a été créé, l’UI interne a été entièrement refondue en **Onyx Mobile** (zéro IA slop), le **zoom arrière QR code** a été ajouté, puis un **installeur clé en main** (Inno Setup 6 + pack portable) a été créé.
+- Un **fork officiel GitHub** (`t12lve/discordleonida`, forké depuis `CodeChrisB/DiscordPhoneMod`) a été créé, l’UI interne a été entièrement refondue en **Onyx Mobile** (zéro IA slop), le **zoom arrière QR code** a été ajouté, puis un **installeur clé en main** (Inno Setup 6 + pack portable) a été créé.
 
 ---
 
