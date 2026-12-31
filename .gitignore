@@ -4,4 +4,7 @@ dist/
 *.exe
 *.asi
 plugin/phone_discord.lib
+test/host.lib
+installeur/_deps_vise/
+installeur/images/
 __pycache__/

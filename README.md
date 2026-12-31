@@ -53,7 +53,8 @@ Camera (file upload > "Take photo"):
 
 ## Install
 
-Close the game, then copy the `scripts` and `plugins` folders from the ZIP into your runner's folder, where VISE is installed. Start the game, open **Discord** on the phone and log in once.
+- **Turnkey Windows installer (recommended):** build or run `dist\DiscordLeonida-Setup-v0.9.2.exe` (`python outils/empaqueter.py`). Auto-detects Tequila (Classic & Native), VODKA, Darner, LMB and Beddie, checks your installed VISE version (`>= 1.2.2`) and Edge WebView2 Runtime, and only pre-checks missing or outdated dependencies.
+- **Portable / manual install:** close the game, then run `Installer.cmd` (or copy `plugins\phone_discord.asi`, `scripts\phone_discord.luau` and `scripts\phone_discord\` into your runner's VISE folder). Start the game, open **Discord** on the phone and log in once (press `Ctrl -` or `LB` on the login screen to show Discord's QR code).
 
 ## Good to know
 
